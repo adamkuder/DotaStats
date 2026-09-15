@@ -1,0 +1,38 @@
+@model DotaStats.Application.Player.PlayerDto
+
+<h1>Create Player</h1>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-controller="Players" asp-action="Create" method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="form-group mb-3">
+                <label asp-for="AccountId" class="control-label">Account ID</label>
+                <input asp-for="AccountId" class="form-control" min="1" required />
+                <span asp-validation-for="AccountId" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="PersonaName" class="control-label">Persona Name</label>
+                <input asp-for="PersonaName" class="form-control" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SteamId64" class="control-label">Steam ID</label>
+                <input asp-for="SteamId64" class="form-control" />
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="AvatarUrl" class="control-label">Avatar</label>
+                <input asp-for="AvatarUrl" class="form-control" />
+            </div>
+
+            <div class="form-group mb-3">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

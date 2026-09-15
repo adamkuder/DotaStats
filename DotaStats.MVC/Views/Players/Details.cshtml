@@ -1,0 +1,155 @@
+@model DotaStats.Application.Player.PlayerDto
+@{
+    ViewData["Title"] = Model.PersonaName ?? "Profil gracza";
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary mb-3">Wyszukaj innego gracza</a>
+<a asp-controller="Heroes" asp-action="Player" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Bohaterowie gracza</a>
+<h1>@(Model.PersonaName ?? "Gracz bez nazwy")</h1>
+
+@if (Uri.TryCreate(Model.AvatarUrl, UriKind.Absolute, out var avatarUri)
+    && (avatarUri.Scheme == Uri.UriSchemeHttps || avatarUri.Scheme == Uri.UriSchemeHttp))
+{
+    <img src="@Model.AvatarUrl" alt="Awatar gracza" width="96" height="96" class="rounded mb-3" />
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Account ID</dt>
+    <dd class="col-sm-9">@Model.AccountId</dd>
+    <dt class="col-sm-3">SteamID64</dt>
+    <dd class="col-sm-9">@(Model.SteamId64 ?? "Brak danych")</dd>
+    <dt class="col-sm-3">Ranga (RankTier)</dt>
+    <dd class="col-sm-9">@(Model.RankTier?.ToString() ?? "Brak danych")</dd>
+    <dt class="col-sm-3">Pobrano profil</dt>
+    <dd class="col-sm-9">@(Model.ProfileFetchedAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
+</dl>
+
+<div id="match-statistics" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">Statystyki meczów — OpenDota</h2>
+    <form id="refresh-statistics-form" asp-controller="Players" asp-action="Details"
+          asp-fragment="match-statistics" method="get">
+        <input type="hidden" name="steamId" value="@Model.SteamId64" />
+        <button id="refresh-statistics-button" type="submit" class="btn btn-outline-primary">
+            <span aria-hidden="true">🔄</span>
+            <span id="refresh-statistics-label" role="status" aria-live="polite">Odśwież statystyki</span>
+        </button>
+    </form>
+</div>
+@if (Model.MatchSummary is { } summary)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Rozegrane mecze</dt>
+        <dd class="col-sm-9">@summary.TotalMatches</dd>
+        <dt class="col-sm-3">Wygrane</dt>
+        <dd class="col-sm-9">@summary.Wins</dd>
+        <dt class="col-sm-3">Przegrane</dt>
+        <dd class="col-sm-9">@summary.Losses</dd>
+    </dl>
+    <p class="text-muted">Statystyki według danych i domyślnych filtrów OpenDota. Nie wymagają pobrania historii meczów do lokalnej bazy.</p>
+}
+else
+{
+    <p class="text-warning" role="status">@(Model.MatchSummaryError ?? "Liczba meczów jest niedostępna.")</p>
+}
+
+<h2>Synchronizacja profilu</h2>
+@if (Model.SyncState is { } sync)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Status</dt>
+        <dd class="col-sm-9">@sync.Status</dd>
+        <dt class="col-sm-3">Ostatnia próba</dt>
+        <dd class="col-sm-9">@(sync.LastAttemptAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
+        <dt class="col-sm-3">Ostatnia udana synchronizacja</dt>
+        <dd class="col-sm-9">@(sync.LastSuccessfulSyncAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
+        <dt class="col-sm-3">Następna synchronizacja</dt>
+        <dd class="col-sm-9">@(sync.NextSyncAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
+        <dt class="col-sm-3">Offset historii</dt>
+        <dd class="col-sm-9">@(sync.BackfillOffset?.ToString() ?? "Brak danych")</dd>
+        <dt class="col-sm-3">Ostatni błąd</dt>
+        <dd class="col-sm-9">@(sync.LastError ?? "Brak")</dd>
+    </dl>
+}
+else
+{
+    <p class="text-muted">Brak danych synchronizacji.</p>
+}
+
+<h2>Mecze zapisane lokalnie <span class="badge bg-secondary">@Model.MatchPlayers.Count</span></h2>
+@if (Model.MatchPlayers.Count == 0)
+{
+    <p class="text-muted">Brak zapisanych meczów gracza.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">ID meczu</th>
+                    <th scope="col">Slot</th>
+                    <th scope="col">Bohater</th>
+                    <th scope="col">Zabójstwa</th>
+                    <th scope="col">Śmierci</th>
+                    <th scope="col">Asysty</th>
+                    <th scope="col">GPM</th>
+                    <th scope="col">XPM</th>
+                    <th scope="col">Last hits</th>
+                    <th scope="col">Denies</th>
+                    <th scope="col">Obrażenia bohaterów</th>
+                    <th scope="col">Obrażenia budowli</th>
+                    <th scope="col">Leczenie</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var match in Model.MatchPlayers.OrderByDescending(match => match.MatchId))
+                {
+                    <tr>
+                        <td>@match.MatchId</td>
+                        <td>@match.PlayerSlot</td>
+                        <td>@match.Hero.LocalizedName</td>
+                        <td>@(match.Kills?.ToString() ?? "—")</td>
+                        <td>@(match.Deaths?.ToString() ?? "—")</td>
+                        <td>@(match.Assists?.ToString() ?? "—")</td>
+                        <td>@(match.GoldPerMin?.ToString() ?? "—")</td>
+                        <td>@(match.XpPerMin?.ToString() ?? "—")</td>
+                        <td>@(match.LastHits?.ToString() ?? "—")</td>
+                        <td>@(match.Denies?.ToString() ?? "—")</td>
+                        <td>@(match.HeroDamage?.ToString() ?? "—")</td>
+                        <td>@(match.TowerDamage?.ToString() ?? "—")</td>
+                        <td>@(match.HeroHealing?.ToString() ?? "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('refresh-statistics-form');
+            const button = document.getElementById('refresh-statistics-button');
+            const label = document.getElementById('refresh-statistics-label');
+
+            form.addEventListener('submit', (event) => {
+                if (button.disabled) {
+                    event.preventDefault();
+                    return;
+                }
+
+                button.disabled = true;
+                form.setAttribute('aria-busy', 'true');
+                label.textContent = 'Odświeżanie…';
+            });
+
+            window.addEventListener('pageshow', () => {
+                button.disabled = false;
+                form.removeAttribute('aria-busy');
+                label.textContent = 'Odśwież statystyki';
+            });
+        })();
+    </script>
+}
+
