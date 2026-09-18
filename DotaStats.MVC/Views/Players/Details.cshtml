@@ -5,6 +5,7 @@
 
 <a asp-action="Index" class="btn btn-outline-secondary mb-3">Wyszukaj innego gracza</a>
 <a asp-controller="Heroes" asp-action="Player" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Bohaterowie gracza</a>
+<a asp-action="RecentMatches" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Ostatnie 20 meczów</a>
 <h1>@(Model.PersonaName ?? "Gracz bez nazwy")</h1>
 
 @if (Uri.TryCreate(Model.AvatarUrl, UriKind.Absolute, out var avatarUri)
@@ -152,4 +153,5 @@ else
         })();
     </script>
 }
+
 

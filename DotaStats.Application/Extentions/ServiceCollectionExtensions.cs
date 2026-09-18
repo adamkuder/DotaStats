@@ -13,8 +13,10 @@ namespace DotaStats.Application.Extentions
         {
             services.AddScoped<IPlayerService, PlayerService>();
             services.AddScoped<DotaStats.Application.Heroes.HeroService>();
+            services.AddScoped<DotaStats.Application.Match.RecentMatchService>();
             
         }
     }
 }
+
 

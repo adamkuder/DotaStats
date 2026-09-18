@@ -20,6 +20,12 @@ namespace DotaStats.Infrastructure.Extensions
 
             services.AddScoped<DotaStatsSeeder>();
             services.AddMemoryCache();
+            services.AddHttpClient<DotaStats.Application.Match.IRecentMatchSource, DotaStats.Infrastructure.OpenDota.OpenDotaMatchClient>(client =>
+            {
+                client.BaseAddress = new Uri("https://api.opendota.com/api/");
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DotaStats/1.0");
+            });
             services.AddHttpClient<DotaStats.Application.Heroes.IHeroDataSource, DotaStats.Infrastructure.OpenDota.OpenDotaHeroClient>(client =>
             {
                 client.BaseAddress = new Uri("https://api.opendota.com/api/");
@@ -37,5 +43,6 @@ namespace DotaStats.Infrastructure.Extensions
         }
     }
 }
+
 
 

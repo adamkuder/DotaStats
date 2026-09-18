@@ -1,3 +1,4 @@
+using DotaStats.Application.Match;
 using DotaStats.Application.Player;
 using DotaStats.Application.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -66,6 +67,29 @@ namespace DotaStats.MVC.Controllers
             return View(player);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> RecentMatches(string? steamId,
+            [FromServices] RecentMatchService matchService, CancellationToken cancellationToken)
+        {
+            steamId = steamId?.Trim();
+            if (!SteamId.TryGetAccountId(steamId, out _))
+            {
+                ViewData["SteamId"] = steamId;
+                ModelState.AddModelError("steamId", "Podaj poprawny SteamID64.");
+                return View(nameof(Index));
+            }
+            ViewData["SteamId"] = steamId;
+            try
+            {
+                return View(await matchService.GetRecentMatches(steamId!, cancellationToken));
+            }
+            catch (MatchDataException exception)
+            {
+                ViewData["Error"] = exception.Message;
+                return View(new List<RecentMatchDto>());
+            }
+        }
+
         private static bool IsValidSteamId(string steamId)
         {
             return steamId.Length is >= 1 and <= 20
@@ -96,6 +120,7 @@ namespace DotaStats.MVC.Controllers
         }
     }
 }
+
 
 
 
