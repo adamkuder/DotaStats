@@ -1,25 +1,20 @@
-@{
-    ViewData["Title"] = "Wyszukaj gracza";
-}
-
-<h1>Wyszukaj gracza</h1>
-<p class="text-muted">Podaj SteamID64 gracza. Jeśli nie ma go w bazie, pobierzemy profil z OpenDota.</p>
-
-<div class="row">
-    <div class="col-md-6">
-        <form asp-controller="Players" asp-action="Index" method="get">
-            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-            <div class="mb-3">
-                <label for="steamId" class="form-label">SteamID64</label>
-                <input id="steamId" name="steamId" type="text" inputmode="numeric"
-                       class="form-control" value="@ViewData["SteamId"]"
-                       maxlength="17" pattern="[0-9]{17}" required autofocus
-                       aria-describedby="steamIdHelp" />
-                <div id="steamIdHelp" class="form-text">Wpisz identyfikator i naciśnij Enter lub kliknij przycisk.</div>
-            </div>
-            <button type="submit" class="btn btn-primary">Pokaż gracza</button>
+@{ ViewData["Title"] = "Wyszukaj gracza"; }
+<p class="eyebrow">Gracze / Wyszukiwanie</p>
+<h1>Twoja droga do zwycięstwa.</h1>
+<p class="text-muted">Znajdź profil gracza i poznaj jego wyniki na polu bitwy.</p>
+<section class="search-panel" aria-labelledby="search-title">
+    <h2 id="search-title">Wyszukaj gracza</h2>
+    <p class="text-muted mb-4">Podaj SteamID64. Jeśli profilu nie ma jeszcze w bazie, pobierzemy go z OpenDota.</p>
+    <form asp-controller="Players" asp-action="Index" method="get">
+        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+        <div class="mb-4">
+            <label for="steamId" class="form-label">SteamID64</label>
+            <input id="steamId" name="steamId" type="text" inputmode="numeric" class="form-control" value="@ViewData["SteamId"]" placeholder="np. 76561198048632981" maxlength="17" pattern="[0-9]{17}" required aria-describedby="steamIdHelp" />
+            <div id="steamIdHelp" class="form-text">17-cyfrowy identyfikator konta Steam.</div>
+        </div>
+        <div class="hero-actions">
+            <button type="submit" class="btn btn-primary">Pokaż gracza <span aria-hidden="true">→</span></button>
             <a asp-action="Create" class="btn btn-outline-secondary">Dodaj gracza</a>
-        </form>
-    </div>
-</div>
-
+        </div>
+    </form>
+</section>
