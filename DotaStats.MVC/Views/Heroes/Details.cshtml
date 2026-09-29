@@ -1,6 +1,7 @@
 @model DotaStats.Application.Heroes.HeroOverviewDto
 @{ ViewData["Title"] = Model.Name; }
 <a asp-action="Index" class="btn btn-outline-secondary mb-3">Wszyscy bohaterowie</a>
+<a asp-action="Details" asp-route-id="@Model.HeroId" asp-route-refresh="true" class="btn btn-outline-primary mb-3">🔄 Odśwież bohatera</a>
 <h1>@Model.Name</h1>
 @if (Model.ImageUrl is not null) { <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded mb-3" width="384" height="216" /> }
 <dl class="row">
@@ -15,3 +16,4 @@
     <dt class="col-sm-4">Bazowe obrażenia (bez atrybutów)</dt><dd class="col-sm-8">@(Model.BaseAttackMin?.ToString() ?? "—") – @(Model.BaseAttackMax?.ToString() ?? "—")</dd>
 </dl>
 <p class="text-muted">Parametry według OpenDota, bez modyfikatorów przedmiotów i umiejętności.</p>
+

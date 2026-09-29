@@ -99,3 +99,32 @@ dl dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
   .table > :not(caption) > * > * { padding: .75rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Compact scoreboard on the match details page. */
+main > h2.match-team-heading {
+  margin-top: 1rem;
+  margin-bottom: .5rem;
+}
+.table-responsive.match-team-table {
+  margin: .5rem 0 1rem;
+}
+.match-players-table > :not(caption) > * > * {
+  padding: .3rem .5rem;
+  line-height: 1.3;
+}
+.match-players-table thead th {
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+  letter-spacing: .025em;
+  white-space: normal;
+}
+.match-players-table td:first-child {
+  min-width: 180px;
+  overflow-wrap: anywhere;
+}
+.match-players-table td:not(:first-child) {
+  white-space: nowrap;
+}
+.match-players-table .badge {
+  padding: .25em .45em;
+}

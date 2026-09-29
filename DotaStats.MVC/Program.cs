@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<DotaStats.MVC.Filters.DataRefreshFilter>();
+builder.Services.AddControllersWithViews(options => options.Filters.AddService<DotaStats.MVC.Filters.DataRefreshFilter>());
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
@@ -40,3 +41,4 @@ app.MapControllerRoute(
 
 
 app.Run();
+

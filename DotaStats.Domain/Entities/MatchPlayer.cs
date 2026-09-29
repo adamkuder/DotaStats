@@ -5,6 +5,7 @@ public class MatchPlayer
     public long MatchId { get; set; }
     public short PlayerSlot { get; set; }
     public long? AccountId { get; set; }
+    public string? PersonaName { get; set; }
     public int HeroId { get; set; }
     public int? Kills { get; set; }
     public int? Deaths { get; set; }
@@ -20,3 +21,4 @@ public class MatchPlayer
     public Player? Player { get; set; }
     public Hero Hero { get; set; } = null!;
 }
+

@@ -5,6 +5,7 @@ public class MatchPlayerDto
     public long MatchId { get; set; }
     public short PlayerSlot { get; set; }
     public long? AccountId { get; set; }
+    public string? PersonaName { get; set; }
     public int HeroId { get; set; }
     public int? Kills { get; set; }
     public int? Deaths { get; set; }
@@ -18,3 +19,4 @@ public class MatchPlayerDto
     public long? HeroHealing { get; set; }
     public required HeroDto Hero { get; set; }
 }
+

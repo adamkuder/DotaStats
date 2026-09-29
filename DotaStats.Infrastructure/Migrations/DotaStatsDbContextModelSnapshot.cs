@@ -22,16 +22,71 @@ namespace DotaStats.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DotaStats.Domain.Entities.DataSyncState", b =>
+                {
+                    b.Property<string>("ResourceKey")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTimeOffset>("FetchedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.PrimitiveCollection<string>("ItemIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ResourceKey");
+
+                    b.ToTable("DataSyncStates");
+                });
+
             modelBuilder.Entity("DotaStats.Domain.Entities.Hero", b =>
                 {
                     b.Property<int>("HeroId")
                         .HasColumnType("int");
+
+                    b.Property<int?>("AttackRange")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AttackType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("BaseAgility")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BaseAttackMax")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BaseAttackMin")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BaseIntelligence")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BaseStrength")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FetchedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("InternalName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LocalizedName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MoveSpeed")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PrimaryAttribute")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("Roles")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -49,7 +104,10 @@ namespace DotaStats.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("DurationSeconds")
+                    b.Property<int?>("DireScore")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("DurationSeconds")
                         .HasColumnType("int");
 
                     b.Property<DateTimeOffset>("FetchedAt")
@@ -64,10 +122,13 @@ namespace DotaStats.Infrastructure.Migrations
                     b.Property<int?>("PatchId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("RadiantScore")
+                        .HasColumnType("int");
+
                     b.Property<bool?>("RadiantWin")
                         .HasColumnType("bit");
 
-                    b.Property<DateTimeOffset>("StartedAt")
+                    b.Property<DateTimeOffset?>("StartedAt")
                         .HasColumnType("datetimeoffset");
 
                     b.HasKey("MatchId");
@@ -113,6 +174,9 @@ namespace DotaStats.Infrastructure.Migrations
                     b.Property<int?>("LastHits")
                         .HasColumnType("int");
 
+                    b.Property<string>("PersonaName")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("TowerDamage")
                         .HasColumnType("bigint");
 
@@ -156,6 +220,33 @@ namespace DotaStats.Infrastructure.Migrations
                         .HasFilter("[SteamId64] IS NOT NULL");
 
                     b.ToTable("Player", (string)null);
+                });
+
+            modelBuilder.Entity("DotaStats.Domain.Entities.PlayerHeroStats", b =>
+                {
+                    b.Property<long>("AccountId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("HeroId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("FetchedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("Games")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("LastPlayedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<long>("Wins")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("AccountId", "HeroId");
+
+                    b.HasIndex("HeroId");
+
+                    b.ToTable("PlayerHeroStats", (string)null);
                 });
 
             modelBuilder.Entity("DotaStats.Domain.Entities.PlayerMatchSummary", b =>
@@ -229,6 +320,25 @@ namespace DotaStats.Infrastructure.Migrations
                     b.Navigation("Player");
                 });
 
+            modelBuilder.Entity("DotaStats.Domain.Entities.PlayerHeroStats", b =>
+                {
+                    b.HasOne("DotaStats.Domain.Entities.Player", "Player")
+                        .WithMany("HeroStats")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DotaStats.Domain.Entities.Hero", "Hero")
+                        .WithMany("PlayerHeroStats")
+                        .HasForeignKey("HeroId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hero");
+
+                    b.Navigation("Player");
+                });
+
             modelBuilder.Entity("DotaStats.Domain.Entities.PlayerMatchSummary", b =>
                 {
                     b.HasOne("DotaStats.Domain.Entities.Player", "Player")
@@ -254,6 +364,8 @@ namespace DotaStats.Infrastructure.Migrations
             modelBuilder.Entity("DotaStats.Domain.Entities.Hero", b =>
                 {
                     b.Navigation("MatchPlayers");
+
+                    b.Navigation("PlayerHeroStats");
                 });
 
             modelBuilder.Entity("DotaStats.Domain.Entities.Match", b =>
@@ -263,6 +375,8 @@ namespace DotaStats.Infrastructure.Migrations
 
             modelBuilder.Entity("DotaStats.Domain.Entities.Player", b =>
                 {
+                    b.Navigation("HeroStats");
+
                     b.Navigation("MatchPlayers");
 
                     b.Navigation("MatchSummary");

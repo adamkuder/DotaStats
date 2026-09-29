@@ -92,8 +92,7 @@ namespace DotaStats.MVC.Controllers
 
         private static bool IsValidSteamId(string steamId)
         {
-            return steamId.Length is >= 1 and <= 20
-                && steamId.All(character => character is >= '0' and <= '9');
+            return SteamId.TryGetAccountId(steamId, out _);
         }
 
         public IActionResult Create()
@@ -120,6 +119,7 @@ namespace DotaStats.MVC.Controllers
         }
     }
 }
+
 
 
 

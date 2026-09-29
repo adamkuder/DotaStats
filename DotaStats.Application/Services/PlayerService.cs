@@ -4,7 +4,7 @@ using DotaStats.Domain.Interfaces;
 
 namespace DotaStats.Application.Services;
 
-public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSource profileSource) : IPlayerService
+public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSource profileSource, DotaStats.Application.Synchronization.DataRefreshContext refresh) : IPlayerService
 {
     public async Task<PlayerDto?> GetBySteamId(string steamId)
     {
@@ -13,7 +13,7 @@ public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSou
             throw new ArgumentException("Niepoprawny SteamID64.", nameof(steamId));
 
         var player = await playerRepository.GetBySteamId(steamId);
-        if (player is not null)
+        if (player is not null && player.ProfileFetchedAt is not null && !refresh.ForceRefresh)
             return await AddMatchSummary(player.ToDto());
 
         var attemptAt = DateTimeOffset.UtcNow;
@@ -53,4 +53,5 @@ public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSou
         await playerRepository.Create(player.ToEntity());
     }
 }
+
 

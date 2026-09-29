@@ -3,6 +3,7 @@ namespace DotaStats.Application.Heroes;
 public class HeroOverviewDto
 {
     public int HeroId { get; set; }
+    public string InternalName { get; set; } = string.Empty;
     public required string Name { get; set; }
     public string? ImageUrl { get; set; }
     public string PrimaryAttribute { get; set; } = "";
@@ -25,3 +26,4 @@ public class HeroOverviewDto
         "Melee" => "Wręcz", "Ranged" => "Dystansowy", _ => "Brak danych"
     };
 }
+

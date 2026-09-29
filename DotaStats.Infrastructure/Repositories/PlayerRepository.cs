@@ -20,6 +20,7 @@ namespace DotaStats.Infrastructure.Repositories
             return await _dbContext.Players
                 .AsNoTracking()
                 .Include(player => player.SyncState)
+                .Include(player => player.MatchSummary)
                 .Include(player => player.MatchPlayers)
                     .ThenInclude(matchPlayer => matchPlayer.Hero)
                 .SingleOrDefaultAsync(player => player.SteamId64 == steamId);
@@ -85,5 +86,6 @@ namespace DotaStats.Infrastructure.Repositories
         }
     }
 }
+
 
 

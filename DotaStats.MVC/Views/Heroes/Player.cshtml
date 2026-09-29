@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Bohaterowie gracza"; }
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a asp-controller="Players" asp-action="Details" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-secondary">Wróć do profilu</a>
-    <a asp-action="Player" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-primary">🔄 Odśwież statystyki</a>
+    <a asp-route-refresh="true" asp-action="Player" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-primary">🔄 Odśwież statystyki</a>
     <a asp-action="Index" class="btn btn-outline-secondary">Katalog bohaterów</a>
 </div>
 <h1>Bohaterowie gracza</h1>
@@ -40,3 +40,4 @@ else
     </div>
     <p class="text-muted">Statystyki według dostępnych danych i domyślnych filtrów OpenDota.</p>
 }
+

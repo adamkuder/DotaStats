@@ -10,6 +10,7 @@ public static partial class PlayerMapper
 {
 
     [MapperIgnoreTarget(nameof(PlayerDto.MatchSummaryError))]
+    [MapperIgnoreSource(nameof(Entities.Player.HeroStats))]
     public static partial PlayerDto ToDto(this Entities.Player player);
 
     // Creating a player does not create match history or synchronization state.
@@ -20,6 +21,7 @@ public static partial class PlayerMapper
     [MapperIgnoreTarget(nameof(Entities.Player.MatchSummary))]
     [MapperIgnoreSource(nameof(PlayerDto.MatchSummary))]
     [MapperIgnoreSource(nameof(PlayerDto.MatchSummaryError))]
+    [MapperIgnoreTarget(nameof(Entities.Player.HeroStats))]
     public static partial Entities.Player ToEntity(this PlayerDto player);
 
     [MapperIgnoreSource(nameof(Entities.PlayerMatchSummary.AccountId))]
@@ -30,6 +32,7 @@ public static partial class PlayerMapper
     [MapperIgnoreSource(nameof(Entities.PlayerSyncState.Player))]
     public static partial PlayerSyncStateDto ToDto(this Entities.PlayerSyncState syncState);
 }
+
 
 
 

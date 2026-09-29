@@ -9,7 +9,9 @@ public class DotaStatsDbContext : DbContext
     {
     }
 
+    public DbSet<DataSyncState> DataSyncStates => Set<DataSyncState>();
     public DbSet<Player> Players => Set<Player>();
+    public DbSet<PlayerHeroStats> PlayerHeroStats => Set<PlayerHeroStats>();
     public DbSet<Hero> Heroes => Set<Hero>();
     public DbSet<Match> Matches => Set<Match>();
     public DbSet<MatchPlayer> MatchPlayers => Set<MatchPlayer>();
@@ -19,6 +21,12 @@ public class DotaStatsDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<DataSyncState>(entity =>
+        {
+            entity.HasKey(state => state.ResourceKey);
+            entity.Property(state => state.ResourceKey).HasMaxLength(120);
+            entity.PrimitiveCollection(state => state.ItemIds);
+        });
 
         modelBuilder.Entity<Player>(entity =>
         {
@@ -36,6 +44,7 @@ public class DotaStatsDbContext : DbContext
             entity.Property(h => h.HeroId).ValueGeneratedNever();
             entity.Property(h => h.InternalName).IsRequired();
             entity.Property(h => h.LocalizedName).IsRequired();
+            entity.PrimitiveCollection(h => h.Roles);
         });
 
         modelBuilder.Entity<Match>(entity =>
@@ -56,6 +65,20 @@ public class DotaStatsDbContext : DbContext
                 .HasForeignKey(p => p.AccountId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(p => p.Hero).WithMany(h => h.MatchPlayers)
                 .HasForeignKey(p => p.HeroId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PlayerHeroStats>(entity =>
+        {
+            entity.ToTable("PlayerHeroStats");
+            entity.HasKey(stats => new { stats.AccountId, stats.HeroId });
+            entity.Property(stats => stats.AccountId).ValueGeneratedNever();
+            entity.Property(stats => stats.HeroId).ValueGeneratedNever();
+            entity.Ignore(stats => stats.Losses);
+            entity.Ignore(stats => stats.WinRate);
+            entity.HasOne(stats => stats.Player).WithMany(player => player.HeroStats)
+                .HasForeignKey(stats => stats.AccountId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(stats => stats.Hero).WithMany(hero => hero.PlayerHeroStats)
+                .HasForeignKey(stats => stats.HeroId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<PlayerMatchSummary>(entity =>
@@ -80,4 +103,6 @@ public class DotaStatsDbContext : DbContext
         });
     }
 }
+
+
 

@@ -6,6 +6,13 @@ public static class SteamId
 {
     private const ulong BaseId = 76561197960265728;
 
+    public static string? FromAccountId(long? accountId)
+    {
+        return accountId is > 0 and < uint.MaxValue
+            ? (BaseId + (ulong)accountId.Value).ToString(CultureInfo.InvariantCulture)
+            : null;
+    }
+
     public static bool TryGetAccountId(string? steamId, out long accountId)
     {
         accountId = 0;
@@ -17,3 +24,4 @@ public static class SteamId
         return true;
     }
 }
+

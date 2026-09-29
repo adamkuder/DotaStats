@@ -3,18 +3,14 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DotaStats.Application.Heroes;
-using Microsoft.Extensions.Caching.Memory;
+
 
 namespace DotaStats.Infrastructure.OpenDota;
 
-public class OpenDotaHeroClient(HttpClient httpClient, IMemoryCache cache) : IHeroDataSource
+public class OpenDotaHeroClient(HttpClient httpClient) : IHeroDataSource
 {
     public async Task<IReadOnlyList<HeroOverviewDto>> GetHeroes(CancellationToken cancellationToken = default)
     {
-        const string cacheKey = "OpenDota.HeroCatalog";
-        if (cache.TryGetValue<IReadOnlyList<HeroOverviewDto>>(cacheKey, out var cached) && cached is not null)
-            return cached;
-
         var data = await Get<HeroResponse[]>("heroStats", cancellationToken);
         if (data.Length == 0 || data.Any(hero => hero.Id <= 0 || string.IsNullOrWhiteSpace(hero.LocalizedName))
             || data.Select(hero => hero.Id).Distinct().Count() != data.Length)
@@ -22,7 +18,7 @@ public class OpenDotaHeroClient(HttpClient httpClient, IMemoryCache cache) : IHe
 
         IReadOnlyList<HeroOverviewDto> heroes = data.Select(hero => new HeroOverviewDto
         {
-            HeroId = hero.Id, Name = hero.LocalizedName!,
+            HeroId = hero.Id, InternalName = hero.Name ?? string.Empty, Name = hero.LocalizedName!,
             ImageUrl = hero.Img?.StartsWith("/apps/dota2/", StringComparison.Ordinal) == true
                 ? "https://cdn.cloudflare.steamstatic.com" + hero.Img : null,
             PrimaryAttribute = hero.PrimaryAttr ?? "", AttackType = hero.AttackType ?? "",
@@ -30,7 +26,7 @@ public class OpenDotaHeroClient(HttpClient httpClient, IMemoryCache cache) : IHe
             BaseIntelligence = hero.BaseInt, MoveSpeed = hero.MoveSpeed, AttackRange = hero.AttackRange,
             BaseAttackMin = hero.BaseAttackMin, BaseAttackMax = hero.BaseAttackMax
         }).OrderBy(hero => hero.Name).ToList();
-        cache.Set(cacheKey, heroes, TimeSpan.FromHours(1));
+
         return heroes;
     }
 
@@ -75,6 +71,7 @@ public class OpenDotaHeroClient(HttpClient httpClient, IMemoryCache cache) : IHe
     private sealed class HeroResponse
     {
         public int Id { get; set; }
+        public string? Name { get; set; }
         [JsonPropertyName("localized_name")] public string? LocalizedName { get; set; }
         public string? Img { get; set; }
         [JsonPropertyName("primary_attr")] public string? PrimaryAttr { get; set; }
@@ -98,3 +95,4 @@ public class OpenDotaHeroClient(HttpClient httpClient, IMemoryCache cache) : IHe
         [JsonPropertyName("last_played")] public long? LastPlayed { get; set; }
     }
 }
+

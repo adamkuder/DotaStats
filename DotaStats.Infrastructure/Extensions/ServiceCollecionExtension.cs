@@ -19,14 +19,24 @@ namespace DotaStats.Infrastructure.Extensions
                 options.UseSqlServer(configuration.GetConnectionString("DotaStatsDb")));
 
             services.AddScoped<DotaStatsSeeder>();
-            services.AddMemoryCache();
-            services.AddHttpClient<DotaStats.Application.Match.IRecentMatchSource, DotaStats.Infrastructure.OpenDota.OpenDotaMatchClient>(client =>
+            services.AddScoped<DotaStats.Infrastructure.Synchronization.DotaDataStore>();
+            services.AddScoped<DotaStats.Application.Heroes.IHeroDataSource, DotaStats.Infrastructure.Synchronization.DatabaseHeroSource>();
+            services.AddScoped<DotaStats.Application.Match.IRecentMatchSource, DotaStats.Infrastructure.Synchronization.DatabaseRecentMatchSource>();
+            services.AddScoped<DotaStats.Application.Match.IMatchDetailsSource, DotaStats.Infrastructure.Synchronization.DatabaseMatchDetailsSource>();
+            services.AddScoped<DotaStats.Application.Player.IPlayerProfileSource, DotaStats.Infrastructure.Synchronization.DatabasePlayerSource>();
+            services.AddHttpClient<DotaStats.Infrastructure.OpenDota.OpenDotaMatchDetailsClient>(client =>
             {
                 client.BaseAddress = new Uri("https://api.opendota.com/api/");
                 client.Timeout = TimeSpan.FromSeconds(20);
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DotaStats/1.0");
             });
-            services.AddHttpClient<DotaStats.Application.Heroes.IHeroDataSource, DotaStats.Infrastructure.OpenDota.OpenDotaHeroClient>(client =>
+            services.AddHttpClient<DotaStats.Infrastructure.OpenDota.OpenDotaMatchClient>(client =>
+            {
+                client.BaseAddress = new Uri("https://api.opendota.com/api/");
+                client.Timeout = TimeSpan.FromSeconds(20);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DotaStats/1.0");
+            });
+            services.AddHttpClient<DotaStats.Infrastructure.OpenDota.OpenDotaHeroClient>(client =>
             {
                 client.BaseAddress = new Uri("https://api.opendota.com/api/");
                 client.Timeout = TimeSpan.FromSeconds(20);
@@ -34,7 +44,7 @@ namespace DotaStats.Infrastructure.Extensions
             });
 
             services.AddScoped<IPlayerRepository, PlayerRepository>();
-            services.AddHttpClient<DotaStats.Application.Player.IPlayerProfileSource, DotaStats.Infrastructure.OpenDota.OpenDotaClient>(client =>
+            services.AddHttpClient<DotaStats.Infrastructure.OpenDota.OpenDotaClient>(client =>
             {
                 client.BaseAddress = new Uri("https://api.opendota.com/api/");
                 client.Timeout = TimeSpan.FromSeconds(300);
@@ -43,6 +53,8 @@ namespace DotaStats.Infrastructure.Extensions
         }
     }
 }
+
+
 
 
 

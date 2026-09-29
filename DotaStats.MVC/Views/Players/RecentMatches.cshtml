@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Ostatnie 20 meczów"; }
 <div class="d-flex flex-wrap gap-2 mb-3">
     <a asp-action="Details" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-secondary">Wróć do profilu</a>
-    <a asp-action="RecentMatches" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-primary">🔄 Odśwież mecze</a>
+    <a asp-route-refresh="true" asp-action="RecentMatches" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-primary">🔄 Odśwież mecze</a>
 </div>
 <h1>Ostatnie 20 meczów</h1>
 <p class="text-muted">SteamID64: @ViewData["SteamId"]. Najnowsze mecze dostępne w OpenDota, od najnowszego.</p>
@@ -24,7 +24,7 @@ else
                 @foreach (var match in Model)
                 {
                     <tr>
-                        <td><a href="https://www.opendota.com/matches/@match.MatchId" target="_blank" rel="noopener noreferrer" aria-label="Mecz @match.MatchId w OpenDota, nowa karta">@match.MatchId ↗</a></td>
+                        <td><a asp-controller="Matches" asp-action="Details" asp-route-id="@match.MatchId" asp-route-steamId="@ViewData["SteamId"]">@match.MatchId — szczegóły</a></td>
                         <td>@(match.StartedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</td>
                         <td>
                             @if (match.Hero is { } hero)
@@ -43,3 +43,5 @@ else
         </table>
     </div>
 }
+
+

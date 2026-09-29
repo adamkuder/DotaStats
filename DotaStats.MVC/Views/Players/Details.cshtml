@@ -30,6 +30,7 @@
     <form id="refresh-statistics-form" asp-controller="Players" asp-action="Details"
           asp-fragment="match-statistics" method="get">
         <input type="hidden" name="steamId" value="@Model.SteamId64" />
+        <input type="hidden" name="refresh" value="true" />
         <button id="refresh-statistics-button" type="submit" class="btn btn-outline-primary">
             <span aria-hidden="true">🔄</span>
             <span id="refresh-statistics-label" role="status" aria-live="polite">Odśwież statystyki</span>
@@ -153,5 +154,6 @@ else
         })();
     </script>
 }
+
 
 

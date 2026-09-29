@@ -11,12 +11,16 @@ namespace DotaStats.Application.Extentions
     {
         public static void AddApplication(this IServiceCollection services)
         {
+            services.AddScoped<DotaStats.Application.Synchronization.DataRefreshContext>();
             services.AddScoped<IPlayerService, PlayerService>();
             services.AddScoped<DotaStats.Application.Heroes.HeroService>();
             services.AddScoped<DotaStats.Application.Match.RecentMatchService>();
+            services.AddScoped<DotaStats.Application.Match.MatchDetailsService>();
             
         }
     }
 }
+
+
 
 
