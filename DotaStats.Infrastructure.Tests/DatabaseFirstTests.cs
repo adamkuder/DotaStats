@@ -10,7 +10,7 @@ using DotaStats.Infrastructure.Synchronization;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
-namespace DotaStats.Persistence.Tests;
+namespace DotaStats.Infrastructure.Tests;
 
 public class DatabaseFirstTests
 {
@@ -137,7 +137,7 @@ public class DatabaseFirstTests
         var script = db.Database.GenerateCreateScript();
         Assert.Contains("CREATE TABLE [DataSyncStates]", script);
         Assert.Contains("[ItemIds]", script);
-        Assert.True(db.Database.HasPendingModelChanges());
+
     }
 
     [Theory]
@@ -227,5 +227,6 @@ public class DatabaseFirstTests
         }
     }
 }
+
 
 

@@ -1,7 +1,11 @@
 <Solution>
+  <Folder Name="/Tests/">
+    <Project Path="DotaStats.Application.Tests/DotaStats.Application.Tests.csproj" />
+    <Project Path="DotaStats.Infrastructure.Tests/DotaStats.Infrastructure.Tests.csproj" />
+  </Folder>
   <Project Path="DotaStats.Application/DotaStats.Application.csproj" Id="1e1eb206-fae5-4219-960d-ea611393938f" />
   <Project Path="DotaStats.Domain/DotaStats.Domain.csproj" Id="5148bd6d-f1d7-4db1-82e3-e9b372283ee1" />
   <Project Path="DotaStats.Infrastructure/DotaStats.Infrastructure.csproj" Id="75239a60-692c-460f-bb43-762edced0ec8" />
   <Project Path="DotaStats.MVC/DotaStats.MVC.csproj" />
-  <Project Path="DotaStats.Persistence.Tests/DotaStats.Persistence.Tests.csproj" />
 </Solution>
+
