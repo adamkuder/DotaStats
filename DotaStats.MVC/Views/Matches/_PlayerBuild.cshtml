@@ -1,5 +1,12 @@
 @model DotaStats.Application.Match.MatchPlayerBuildDto
 @functions {
+    private static string AbilityName(string? name, int abilityId)
+    {
+        var description = System.Text.RegularExpressions.Regex.Replace(
+            name ?? "", @"[+-]?\{s:[^{}]+\}", "",
+            System.Text.RegularExpressions.RegexOptions.NonBacktracking).Trim();
+        return string.IsNullOrWhiteSpace(description) ? $"Umiejętność #{abilityId}" : description;
+    }
     private static string TimeLabel(int? seconds)
     {
         if (seconds is null) return "—";
@@ -64,20 +71,47 @@
     else
     {
         <div class="mb-2">Poziom <strong>@(Model.Level?.ToString() ?? "—")</strong> · Wariant <strong>@(Model.HeroVariant?.ToString() ?? "—")</strong></div>
-        <span class="build-label">Kolejność rozwoju umiejętności</span>
+        <span class="build-label" title="Rozwój">Rozwój według poziomu</span>
         @if (!Model.HasAbilityUpgrades) { <span class="text-muted">Brak danych</span> }
-        else if (Model.AbilityUpgrades.Count == 0) { <span class="text-muted">Brak ulepszeń w udostępnionej historii.</span> }
+        else if (Model.AbilityUpgrades.Count == 0) { <span class="text-muted">Brak ulepszeń w udostępnionej historii.</span> 
+        }
         else
         {
+            int iterationAbility = 1;
+            
             <ol class="build-abilities">
                 @foreach (var ability in Model.AbilityUpgrades)
                 {
-                    var name = ability.Name ?? $"Umiejętność #{ability.AbilityId}";
-                    <li title="@ability.Order. @name">
-                        <span class="build-order">@ability.Order</span>
-                        @if (ability.ImageUrl is { } image) { <img src="@image" alt="@name" loading="lazy" width="30" height="30" /> }
-                        else { <span>@name</span> }
-                    </li>
+                    if (iterationAbility != 11)
+                    {
+                        var displayLevel = iterationAbility > 10 ? iterationAbility - 1 : iterationAbility;
+                        var name = AbilityName(ability.Name, ability.AbilityId);
+                        <li value="@displayLevel" title="Poziom @displayLevel: @name">
+                            <span class="build-order">@displayLevel</span>
+                            @if (ability.ImageUrl is { } image)
+                            {
+                                <img src="@image" alt="@name" loading="lazy" width="30" height="30" />
+                            }
+                            else
+                            {
+                                <span>@name</span>
+                            }
+                            @if (Model.AbilityUpgrades.Count > 10 && iterationAbility == 10)
+                            {
+                                var nextAbility = Model.AbilityUpgrades[10];
+                                var nextName = AbilityName(nextAbility.Name, nextAbility.AbilityId);
+                                if (nextAbility.ImageUrl is { } nextImage)
+                                {
+                                    <img src="@nextImage" alt="@nextName" title="Poziom @displayLevel: @nextName" loading="lazy" width="30" height="30" />
+                                }
+                                else
+                                {
+                                    <span>@nextName</span>
+                                }
+                            }
+                        </li>
+                    }
+                    iterationAbility++;
                 }
             </ol>
         }
