@@ -1,4 +1,5 @@
 using DotaStats.Application.Heroes;
+using DotaStats.Application.Mappings;
 using DotaStats.Application.Match;
 using DotaStats.Application.Player;
 using DotaStats.Domain.Entities;
@@ -38,14 +39,14 @@ public partial class DotaDataStore(DotaStatsDbContext db)
     public async Task<MatchDetailsDto?> ReadMatch(long id, CancellationToken ct)
     {
         var match = await db.Matches.AsNoTracking().Include(m => m.MatchPlayers)
-            .SingleOrDefaultAsync(m => m.MatchId == id && m.DataStatus == "Details", ct);
+            .SingleOrDefaultAsync(m => m.MatchId == id && m.DataStatus == "Details" && m.DetailsVersion >= 1, ct);
         return match is null ? null : new MatchDetailsDto
         {
             MatchId = id, StartedAt = match.StartedAt, DurationSeconds = match.DurationSeconds,
             RadiantWin = match.RadiantWin, RadiantScore = match.RadiantScore, DireScore = match.DireScore,
             Players = match.MatchPlayers.OrderBy(p => p.PlayerSlot).Select(p => new MatchParticipantDto
             {
-                AccountId = p.AccountId, PlayerSlot = p.PlayerSlot, PersonaName = p.PersonaName, HeroId = p.HeroId,
+                AccountId = p.AccountId, PlayerSlot = p.PlayerSlot, PersonaName = p.PersonaName, HeroId = p.HeroId, Build = p.Build.ToDto(),
                 Kills = p.Kills, Deaths = p.Deaths, Assists = p.Assists, GoldPerMin = p.GoldPerMin, XpPerMin = p.XpPerMin,
                 LastHits = p.LastHits, Denies = p.Denies, HeroDamage = p.HeroDamage, TowerDamage = p.TowerDamage, HeroHealing = p.HeroHealing
             }).ToList()
@@ -179,7 +180,7 @@ public partial class DotaDataStore(DotaStatsDbContext db)
         var match = await db.Matches.Include(m => m.MatchPlayers).SingleOrDefaultAsync(m => m.MatchId == dto.MatchId, ct);
         if (match is null) { match = new Entities.Match { MatchId = dto.MatchId, DataStatus = "Details" }; db.Matches.Add(match); }
         match.StartedAt = dto.StartedAt; match.DurationSeconds = dto.DurationSeconds; match.RadiantWin = dto.RadiantWin;
-        match.RadiantScore = dto.RadiantScore; match.DireScore = dto.DireScore; match.FetchedAt = DateTimeOffset.UtcNow; match.DataStatus = "Details";
+        match.RadiantScore = dto.RadiantScore; match.DireScore = dto.DireScore; match.FetchedAt = DateTimeOffset.UtcNow; match.DataStatus = "Details"; match.DetailsVersion = 1;
         var slots = dto.Players.Select(p => (short)p.PlayerSlot!.Value).ToHashSet();
         db.MatchPlayers.RemoveRange(match.MatchPlayers.Where(p => !slots.Contains(p.PlayerSlot)).ToList());
         foreach (var p in dto.Players)
@@ -193,6 +194,7 @@ public partial class DotaDataStore(DotaStatsDbContext db)
             row.Kills = p.Kills; row.Deaths = p.Deaths; row.Assists = p.Assists; row.GoldPerMin = p.GoldPerMin;
             row.XpPerMin = p.XpPerMin; row.LastHits = p.LastHits; row.Denies = p.Denies;
             row.HeroDamage = p.HeroDamage; row.TowerDamage = p.TowerDamage; row.HeroHealing = p.HeroHealing;
+            row.Build = p.Build.ToEntity();
         }
     }, ct);
 }

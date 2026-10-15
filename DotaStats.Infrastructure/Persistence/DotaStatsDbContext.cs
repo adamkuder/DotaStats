@@ -58,6 +58,14 @@ public class DotaStatsDbContext : DbContext
         modelBuilder.Entity<MatchPlayer>(entity =>
         {
             entity.ToTable("MatchPlayers");
+            entity.OwnsOne(p => p.Build, build =>
+            {
+                build.ToJson();
+                build.OwnsMany(b => b.Items);
+                build.OwnsMany(b => b.Purchases);
+                build.OwnsMany(b => b.AbilityUpgrades);
+                build.OwnsMany(b => b.NeutralHistory);
+            });
             entity.HasKey(p => new { p.MatchId, p.PlayerSlot });
             entity.HasOne(p => p.Match).WithMany(m => m.MatchPlayers)
                 .HasForeignKey(p => p.MatchId).OnDelete(DeleteBehavior.Cascade);

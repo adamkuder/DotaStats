@@ -3,6 +3,7 @@ namespace DotaStats.Application.Match;
 public class MatchDto
 {
     public long MatchId { get; set; }
+    public int DetailsVersion { get; set; }
     public DateTimeOffset? StartedAt { get; set; }
     public int? DurationSeconds { get; set; }
     public int GameMode { get; set; }

@@ -7,6 +7,7 @@ public class MatchPlayer
     public long? AccountId { get; set; }
     public string? PersonaName { get; set; }
     public int HeroId { get; set; }
+    public MatchPlayerBuild? Build { get; set; }
     public int? Kills { get; set; }
     public int? Deaths { get; set; }
     public int? Assists { get; set; }

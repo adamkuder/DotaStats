@@ -21,6 +21,7 @@ public class MatchParticipantDto
     public string? SteamId64 => DotaStats.Application.Player.SteamId.FromAccountId(AccountId);
     public string? PersonaName { get; set; }
     public int HeroId { get; set; }
+    public MatchPlayerBuildDto? Build { get; set; }
     public HeroOverviewDto? Hero { get; set; }
     public int? Kills { get; set; }
     public int? Deaths { get; set; }

@@ -128,3 +128,69 @@ main > h2.match-team-heading {
 .match-players-table .badge {
   padding: .25em .45em;
 }
+
+/* Match statistics: keep the player visible while exploring the wider table. */
+.match-scroll-top {
+    overflow-x: scroll;
+    overflow-y: hidden;
+    height: 20px;
+    scrollbar-color: #b66b52 #172127;
+}
+.match-scroll-top > div { height: 1px; }
+.match-scroll-section .match-team-table {
+    margin-top: .25rem;
+    overflow-x: auto;
+    scrollbar-color: #b66b52 #172127;
+}
+.match-scroll-section .match-players-table { min-width: 2500px; }
+.match-scroll-section .match-players-table th:first-child,
+.match-scroll-section .match-players-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: #182127;
+    box-shadow: 2px 0 0 #38434b;
+    min-width: 170px;
+    max-width: 230px;
+}
+.match-scroll-section .match-players-table td.match-build-cell {
+    min-width: 540px;
+    max-width: none;
+    white-space: normal;
+    vertical-align: top;
+    padding: .6rem;
+}
+.build-label { display: block; color: #aebbc5; font-size: .72rem; margin-bottom: .2rem; }
+.build-slot-group { display: inline-block; vertical-align: top; margin: 0 .5rem .4rem 0; }
+.build-items { display: flex; gap: 3px; }
+.build-item { display: inline-flex; width: 34px; min-height: 26px; align-items: center; justify-content: center; background: #10171c; border: 1px solid #3d474f; border-radius: 3px; font-size: .65rem; }
+.build-item img { width: 32px; height: 24px; object-fit: cover; border-radius: 2px; }
+.build-history { font-size: .75rem; margin-top: .25rem; }
+.build-history summary { cursor: pointer; color: #e2b49c; padding: .15rem 0; }
+.build-history ol { max-height: 180px; overflow-y: auto; padding-left: 1.3rem; margin: .35rem 0; }
+.build-history li { margin-bottom: .3rem; overflow-wrap: anywhere; }
+.build-history time { font-variant-numeric: tabular-nums; color: #aebbc5; margin-right: .35rem; }
+.build-abilities { display: flex; flex-wrap: nowrap; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.build-abilities li { flex-shrink: 0; position: relative; display: inline-flex; align-items: center; min-height: 42px; min-width: 30px; max-width: 130px; padding-top: 12px; font-size: .65rem; overflow-wrap: anywhere; }
+.build-order { position: absolute; top: 0; left: 0; font-size: .6rem; color: #c1ced7; }
+.match-scroll-top:focus-visible, .match-team-table:focus-visible { outline: 2px solid #e2b49c; outline-offset: 2px; }
+
+.build-loadout { display: flex; flex-wrap: nowrap; gap: 12px; }
+.build-loadout .build-slot-group { flex-shrink: 0; margin-right: 0; }
+.match-scroll-section .match-players-table td.match-development-cell { min-width: 1100px; }
+.match-players-table .match-selected-player > td {
+    background-image: linear-gradient(to bottom, rgba(237, 89, 77, .4), transparent 7px, transparent calc(100% - 7px), rgba(237, 89, 77, .4));
+    box-shadow: none;
+    border-bottom-color: rgba(237, 89, 77, .45);
+}
+.match-scroll-section .match-players-table .match-selected-player > td:first-child {
+    box-shadow: inset 4px 0 10px -5px #ed594d, 2px 0 0 #38434b;
+}
+.match-players-table .match-selected-player > td:last-child {
+    box-shadow: inset -4px 0 10px -5px #ed594d;
+}
+.match-players-table .match-selected-badge {
+    color: #f3aca4;
+    background-color: transparent;
+    border: 1px solid rgba(237, 89, 77, .5);
+}

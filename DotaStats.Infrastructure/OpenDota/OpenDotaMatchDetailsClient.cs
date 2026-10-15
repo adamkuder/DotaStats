@@ -6,7 +6,7 @@ using DotaStats.Application.Match;
 
 namespace DotaStats.Infrastructure.OpenDota;
 
-public class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchDetailsSource
+public partial class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchDetailsSource
 {
     public async Task<MatchDetailsDto?> GetMatchDetails(long matchId, CancellationToken cancellationToken = default)
     {
@@ -22,6 +22,7 @@ public class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchDetailsSo
                 || data.Duration < 0 || data.RadiantScore < 0 || data.DireScore < 0
                 || data.Players?.Any(p => p is null || p.PlayerSlot is < 0 or > 255 || p.Kills < 0 || p.Deaths < 0 || p.Assists < 0) == true)
                 throw new MatchDataException("OpenDota zwróciło niepoprawne szczegóły meczu.");
+            var catalog = await LoadBuildCatalog(data.Players ?? [], cancellationToken);
             return new MatchDetailsDto
             {
                 MatchId = data.MatchId, DurationSeconds = data.Duration, RadiantWin = data.RadiantWin,
@@ -30,7 +31,7 @@ public class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchDetailsSo
                 Players = (data.Players ?? []).Select(p => new MatchParticipantDto
                 {
                     PlayerSlot = p.PlayerSlot, AccountId = p.AccountId, PersonaName = p.PersonaName,
-                    HeroId = p.HeroId, Kills = p.Kills, Deaths = p.Deaths, Assists = p.Assists,
+                    Build = CreateBuild(p, catalog), HeroId = p.HeroId, Kills = p.Kills, Deaths = p.Deaths, Assists = p.Assists,
                     GoldPerMin = p.GoldPerMin, XpPerMin = p.XpPerMin, LastHits = p.LastHits,
                     Denies = p.Denies, HeroDamage = p.HeroDamage, TowerDamage = p.TowerDamage, HeroHealing = p.HeroHealing
                 }).OrderBy(p => p.PlayerSlot).ToList()
@@ -60,7 +61,7 @@ public class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchDetailsSo
         [JsonPropertyName("dire_score")] public int? DireScore { get; set; }
         public ParticipantResponse[]? Players { get; set; }
     }
-    private sealed class ParticipantResponse
+    private sealed partial class ParticipantResponse
     {
         [JsonPropertyName("player_slot")] public int? PlayerSlot { get; set; }
         [JsonPropertyName("account_id")] public long? AccountId { get; set; }

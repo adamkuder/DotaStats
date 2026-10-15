@@ -104,6 +104,9 @@ namespace DotaStats.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("DetailsVersion")
+                        .HasColumnType("int");
+
                     b.Property<int?>("DireScore")
                         .HasColumnType("int");
 
@@ -312,6 +315,150 @@ namespace DotaStats.Infrastructure.Migrations
                         .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.OwnsOne("DotaStats.Domain.Entities.MatchPlayerBuild", "Build", b1 =>
+                        {
+                            b1.Property<long>("MatchPlayerMatchId");
+
+                            b1.Property<short>("MatchPlayerPlayerSlot");
+
+                            b1.Property<bool>("HasAbilityUpgrades");
+
+                            b1.Property<bool>("HasNeutralHistory");
+
+                            b1.Property<bool>("HasPurchaseHistory");
+
+                            b1.Property<int?>("HeroVariant");
+
+                            b1.Property<int?>("Level");
+
+                            b1.HasKey("MatchPlayerMatchId", "MatchPlayerPlayerSlot");
+
+                            b1.ToTable("MatchPlayers");
+
+                            b1
+                                .ToJson("Build")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MatchPlayerMatchId", "MatchPlayerPlayerSlot");
+
+                            b1.OwnsMany("DotaStats.Domain.Entities.MatchAbilityUpgrade", "AbilityUpgrades", b2 =>
+                                {
+                                    b2.Property<long>("MatchPlayerBuildMatchPlayerMatchId");
+
+                                    b2.Property<short>("MatchPlayerBuildMatchPlayerPlayerSlot");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAddOrUpdate();
+
+                                    b2.Property<int>("AbilityId");
+
+                                    b2.Property<string>("ImageUrl");
+
+                                    b2.Property<string>("Name");
+
+                                    b2.Property<int>("Order");
+
+                                    b2.HasKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot", "__synthesizedOrdinal");
+
+                                    b2.ToTable("MatchPlayers");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot");
+                                });
+
+                            b1.OwnsMany("DotaStats.Domain.Entities.MatchBuildItem", "Items", b2 =>
+                                {
+                                    b2.Property<long>("MatchPlayerBuildMatchPlayerMatchId");
+
+                                    b2.Property<short>("MatchPlayerBuildMatchPlayerPlayerSlot");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAddOrUpdate();
+
+                                    b2.Property<string>("ImageUrl");
+
+                                    b2.Property<int?>("ItemId");
+
+                                    b2.Property<string>("Name");
+
+                                    b2.Property<string>("Slot")
+                                        .IsRequired();
+
+                                    b2.HasKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot", "__synthesizedOrdinal");
+
+                                    b2.ToTable("MatchPlayers");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot");
+                                });
+
+                            b1.OwnsMany("DotaStats.Domain.Entities.MatchNeutralItem", "NeutralHistory", b2 =>
+                                {
+                                    b2.Property<long>("MatchPlayerBuildMatchPlayerMatchId");
+
+                                    b2.Property<short>("MatchPlayerBuildMatchPlayerPlayerSlot");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAddOrUpdate();
+
+                                    b2.Property<string>("EnhancementKey");
+
+                                    b2.Property<string>("EnhancementName");
+
+                                    b2.Property<string>("ItemKey");
+
+                                    b2.Property<string>("ItemName");
+
+                                    b2.Property<int?>("TimeSeconds");
+
+                                    b2.HasKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot", "__synthesizedOrdinal");
+
+                                    b2.ToTable("MatchPlayers");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot");
+                                });
+
+                            b1.OwnsMany("DotaStats.Domain.Entities.MatchPurchase", "Purchases", b2 =>
+                                {
+                                    b2.Property<long>("MatchPlayerBuildMatchPlayerMatchId");
+
+                                    b2.Property<short>("MatchPlayerBuildMatchPlayerPlayerSlot");
+
+                                    b2.Property<int>("__synthesizedOrdinal")
+                                        .ValueGeneratedOnAddOrUpdate();
+
+                                    b2.Property<int?>("Charges");
+
+                                    b2.Property<string>("ImageUrl");
+
+                                    b2.Property<string>("Key")
+                                        .IsRequired();
+
+                                    b2.Property<string>("Name");
+
+                                    b2.Property<int?>("TimeSeconds");
+
+                                    b2.HasKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot", "__synthesizedOrdinal");
+
+                                    b2.ToTable("MatchPlayers");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("MatchPlayerBuildMatchPlayerMatchId", "MatchPlayerBuildMatchPlayerPlayerSlot");
+                                });
+
+                            b1.Navigation("AbilityUpgrades");
+
+                            b1.Navigation("Items");
+
+                            b1.Navigation("NeutralHistory");
+
+                            b1.Navigation("Purchases");
+                        });
+
+                    b.Navigation("Build");
 
                     b.Navigation("Hero");
 

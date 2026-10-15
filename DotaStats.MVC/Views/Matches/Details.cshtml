@@ -29,14 +29,17 @@ else if (Model is not null)
         var players = Model.Players.Where(player => player.Team == team).ToList();
         if (players.Count == 0) { continue; }
         <h2 class="h4 match-team-heading">@team</h2>
-        <div class="table-responsive match-team-table">
+        <section class="match-scroll-section" data-match-scroll aria-label="Statystyki drużyny @team">
+        <p class="small text-muted mb-1">Przewiń w prawo, aby zobaczyć ekwipunek i rozwój bohatera. Nazwa gracza pozostaje widoczna.</p>
+        <div class="match-scroll-top" tabindex="0" role="region" aria-label="Przewijanie tabeli @team"><div></div></div>
+        <div class="table-responsive match-team-table" tabindex="0" role="region" aria-label="Gracze drużyny @team — statystyki, ekwipunek i rozwój">
             <table class="table table-striped align-middle match-players-table">
-                <thead><tr><th scope="col">Gracz / bohater</th><th scope="col">Zabójstwa</th><th scope="col">Śmierci</th><th scope="col">Asysty</th><th scope="col">GPM</th><th scope="col">XPM</th><th scope="col">Last hits</th><th scope="col">Denies</th><th scope="col">Obrażenia bohaterów</th><th scope="col">Obrażenia budowli</th><th scope="col">Leczenie</th></tr></thead>
+                <thead><tr><th scope="col">Gracz / bohater</th><th scope="col">Zabójstwa</th><th scope="col">Śmierci</th><th scope="col">Asysty</th><th scope="col">GPM</th><th scope="col">XPM</th><th scope="col">Last hits</th><th scope="col">Denies</th><th scope="col">Obrażenia bohaterów</th><th scope="col">Obrażenia budowli</th><th scope="col">Leczenie</th><th scope="col">Ekwipunek</th><th scope="col">Rozwój bohatera</th></tr></thead>
                 <tbody>
                     @foreach (var player in players)
                     {
                         var selected = ViewData["AccountId"] is long selectedId && selectedId == player.AccountId;
-                        <tr class="@(selected ? "table-primary" : "")">
+                        <tr class="@(selected ? "match-selected-player" : "")">
                             <td>
                                 <div class="fw-bold">
                                     @if (player.SteamId64 is string playerSteamId)
@@ -47,7 +50,7 @@ else if (Model is not null)
                                     {
                                         <span>@player.DisplayName</span>
                                     }
-                                    @if (selected) { <span class="badge bg-primary">Wybrany gracz</span> }
+                                    @if (selected) { <span class="badge match-selected-badge">Wybrany gracz</span> }
                                 </div>
                                 @if (player.Hero is { } hero)
                                 {
@@ -60,15 +63,28 @@ else if (Model is not null)
                             <td>@(player.GoldPerMin?.ToString() ?? "—")</td><td>@(player.XpPerMin?.ToString() ?? "—")</td>
                             <td>@(player.LastHits?.ToString() ?? "—")</td><td>@(player.Denies?.ToString() ?? "—")</td>
                             <td>@(player.HeroDamage?.ToString() ?? "—")</td><td>@(player.TowerDamage?.ToString() ?? "—")</td><td>@(player.HeroHealing?.ToString() ?? "—")</td>
+                            @if (player.Build is { } build)
+                            {
+                                <partial name="_PlayerBuild" model="build" />
+                            }
+                            else
+                            {
+                                <td>Brak danych ekwipunku</td><td>Brak danych rozwoju</td>
+                            }
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
+        </section>
     }
-    <p class="text-muted">GPM: złoto na minutę. XPM: doświadczenie na minutę. „—” oznacza dane niedostępne w OpenDota.</p>
+    <p class="text-muted">GPM: złoto na minutę. XPM: doświadczenie na minutę. „—” oznacza dane niedostępne w OpenDota, a „∅” pusty slot. Historia zakupów i rozwoju zależy od danych udostępnionych dla meczu. Numer przy umiejętności oznacza kolejność ulepszenia.</p>
     <a href="https://www.opendota.com/matches/@Model.MatchId" target="_blank" rel="noopener noreferrer">Otwórz mecz w OpenDota ↗</a>
 }
 
 
 
+
+@section Scripts {
+    <script src="~/js/match-details.js" asp-append-version="true"></script>
+}
