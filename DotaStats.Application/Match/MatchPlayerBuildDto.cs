@@ -1,6 +1,5 @@
 namespace DotaStats.Application.Match;
 
-// Data available for equipment and hero development in a match.
 public class MatchPlayerBuildDto
 {
     public int? Level { get; set; }

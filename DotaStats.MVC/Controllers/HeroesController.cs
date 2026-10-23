@@ -13,8 +13,14 @@ public class HeroesController(HeroService heroService) : Controller
         {
             var heroes = await heroService.GetHeroes(cancellationToken);
             ViewData["Total"] = heroes.Count;
-            return View(heroes.Where(hero => string.IsNullOrWhiteSpace(search)
-                || hero.Name.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase)).ToList());
+            var searchTerm = search?.Trim();
+            if (string.IsNullOrEmpty(searchTerm))
+                return View(heroes.ToList());
+
+            var matchingHeroes = heroes
+                .Where(hero => hero.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            return View(matchingHeroes);
         }
         catch (HeroDataException exception)
         {

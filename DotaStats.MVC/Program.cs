@@ -1,12 +1,9 @@
 using DotaStats.Application.Extentions;
 using DotaStats.Infrastructure.Extensions;
-using DotaStats.Infrastructure.Persistence;
 using DotaStats.Infrastructure.Seeders;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddScoped<DotaStats.MVC.Filters.DataRefreshFilter>();
 builder.Services.AddControllersWithViews(options => options.Filters.AddService<DotaStats.MVC.Filters.DataRefreshFilter>());
 
@@ -15,15 +12,15 @@ builder.Services.AddApplication();
 
 var app = builder.Build();
 
-var seeder = app.Services.CreateScope().ServiceProvider.GetRequiredService<DotaStatsSeeder>();
+using (var scope = app.Services.CreateScope())
+{
+    var seeder = scope.ServiceProvider.GetRequiredService<DotaStatsSeeder>();
+    await seeder.Seed();
+}
 
-await seeder.Seed();
-
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -41,4 +38,3 @@ app.MapControllerRoute(
 
 
 app.Run();
-

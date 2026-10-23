@@ -1,10 +1,14 @@
 using DotaStats.Application.Mappings;
 using DotaStats.Application.Player;
+using DotaStats.Application.Synchronization;
 using DotaStats.Domain.Interfaces;
 
 namespace DotaStats.Application.Services;
 
-public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSource profileSource, DotaStats.Application.Synchronization.DataRefreshContext refresh) : IPlayerService
+public class PlayerService(
+    IPlayerRepository playerRepository,
+    IPlayerProfileSource profileSource,
+    DataRefreshContext refresh) : IPlayerService
 {
     public async Task<PlayerDto?> GetBySteamId(string steamId)
     {
@@ -53,5 +57,3 @@ public class PlayerService(IPlayerRepository playerRepository, IPlayerProfileSou
         await playerRepository.Create(player.ToEntity());
     }
 }
-
-

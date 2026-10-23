@@ -1,9 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using DotaStats.Domain.Interfaces;
 using DotaStats.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DotaStats.Infrastructure.Repositories
 {
@@ -79,13 +76,8 @@ namespace DotaStats.Infrastructure.Repositories
 
         public async Task Create(DotaStats.Domain.Entities.Player player)
         {
-            // Here you would typically save the player to the database using your DbContext.
-            // For example:
             _dbContext.Players.Add(player);
             await _dbContext.SaveChangesAsync();
         }
     }
 }
-
-
-
