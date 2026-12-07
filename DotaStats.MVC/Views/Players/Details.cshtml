@@ -77,10 +77,27 @@ else
     <p class="text-muted">Brak danych synchronizacji.</p>
 }
 
-<h2>Mecze zapisane lokalnie <span class="badge bg-secondary">@Model.MatchPlayers.Count</span></h2>
+<div id="local-matches" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h2 class="mb-0">Mecze zapisane lokalnie <span class="badge bg-secondary">@Model.MatchPlayers.Count</span></h2>
+    <form asp-action="RefreshMatches" method="post">
+        <input type="hidden" name="steamId" value="@Model.SteamId64" />
+        <button type="submit" class="btn btn-outline-primary">
+            <span aria-hidden="true">🔄</span>
+            Odśwież mecze
+        </button>
+    </form>
+</div>
+@if (TempData[$"MatchRefreshError:{Model.SteamId64}"] is string matchRefreshError)
+{
+    <div class="alert alert-warning" role="alert">@matchRefreshError</div>
+}
+else if (TempData[$"MatchRefreshStatus:{Model.SteamId64}"] is string matchRefreshStatus)
+{
+    <div class="alert alert-info" role="status">@matchRefreshStatus</div>
+}
 @if (Model.MatchPlayers.Count == 0)
 {
-    <p class="text-muted">Brak zapisanych meczów gracza.</p>
+    <p class="text-muted">Brak zapisanych meczów gracza. Użyj przycisku „Odśwież mecze”, aby pobrać ostatnie mecze z OpenDota.</p>
 }
 else
 {
@@ -107,7 +124,12 @@ else
                 @foreach (var match in Model.MatchPlayers.OrderByDescending(match => match.MatchId))
                 {
                     <tr>
-                        <td>@match.MatchId</td>
+                        <td>
+                            <a asp-controller="Matches" asp-action="Details" asp-route-id="@match.MatchId"
+                               asp-route-steamId="@Model.SteamId64" asp-route-fromProfile="true">
+                                @match.MatchId — szczegóły
+                            </a>
+                        </td>
                         <td>@match.PlayerSlot</td>
                         <td>@match.Hero.LocalizedName</td>
                         <td>@(match.Kills?.ToString() ?? "—")</td>

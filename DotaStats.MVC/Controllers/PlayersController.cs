@@ -1,6 +1,7 @@
 using DotaStats.Application.Match;
 using DotaStats.Application.Player;
 using DotaStats.Application.Services;
+using DotaStats.Application.Synchronization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DotaStats.MVC.Controllers
@@ -65,6 +66,34 @@ namespace DotaStats.MVC.Controllers
             }
 
             return View(player);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RefreshMatches(string? steamId,
+            [FromServices] RecentMatchService matchService, [FromServices] DataRefreshContext refresh,
+            CancellationToken cancellationToken)
+        {
+            steamId = steamId?.Trim();
+            if (string.IsNullOrEmpty(steamId) || !IsValidSteamId(steamId))
+            {
+                return RedirectToAction(nameof(Details), new { steamId });
+            }
+
+            refresh.ForceRefresh = true;
+            try
+            {
+                var matches = await matchService.GetRecentMatches(steamId, cancellationToken);
+                TempData[$"MatchRefreshStatus:{steamId}"] = matches.Count > 0
+                    ? "Zaktualizowano ostatnie mecze z OpenDota."
+                    : "OpenDota nie udostępnia ostatnich meczów tego gracza.";
+            }
+            catch (MatchDataException exception)
+            {
+                TempData[$"MatchRefreshError:{steamId}"] = exception.Message;
+            }
+
+            return RedirectToAction(nameof(Details), null, new { steamId }, "local-matches");
         }
 
         [HttpGet]

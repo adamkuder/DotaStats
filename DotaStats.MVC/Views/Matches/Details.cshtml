@@ -1,15 +1,26 @@
 @model DotaStats.Application.Match.MatchDetailsDto
-@{ ViewData["Title"] = $"Mecz {ViewData["MatchId"]}"; }
+@{
+    ViewData["Title"] = $"Mecz {ViewData["MatchId"]}";
+    var fromProfile = ViewData["FromProfile"] is true;
+}
 <div class="d-flex flex-wrap gap-2 mb-3">
     @if (ViewData["SteamId"] is string steamId)
     {
-        <a asp-controller="Players" asp-action="RecentMatches" asp-route-steamId="@steamId" class="btn btn-outline-secondary">Wróć do ostatnich meczów</a>
+        if (fromProfile)
+        {
+            <a asp-controller="Players" asp-action="Details" asp-route-steamId="@steamId" asp-fragment="local-matches" class="btn btn-outline-secondary">Wróć do meczów gracza</a>
+        }
+        else
+        {
+            <a asp-controller="Players" asp-action="RecentMatches" asp-route-steamId="@steamId" class="btn btn-outline-secondary">Wróć do ostatnich meczów</a>
+        }
     }
     else
     {
         <a asp-controller="Players" asp-action="Index" class="btn btn-outline-secondary">Wyszukaj gracza</a>
     }
-    <a asp-route-refresh="true" asp-action="Details" asp-route-id="@ViewData["MatchId"]" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-primary">🔄 Odśwież mecz</a>
+    <a asp-route-refresh="true" asp-action="Details" asp-route-id="@ViewData["MatchId"]" asp-route-steamId="@ViewData["SteamId"]"
+       asp-route-fromProfile="@(fromProfile ? "true" : null)" class="btn btn-outline-primary">🔄 Odśwież mecz</a>
 </div>
 <h1>Mecz @ViewData["MatchId"]</h1>
 @if (ViewData["Error"] is string error)

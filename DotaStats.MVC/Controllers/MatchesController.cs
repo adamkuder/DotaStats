@@ -7,13 +7,15 @@ namespace DotaStats.MVC.Controllers;
 public class MatchesController(MatchDetailsService service) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Details(long id, string? steamId, CancellationToken cancellationToken)
+    public async Task<IActionResult> Details(long id, string? steamId, CancellationToken cancellationToken,
+        bool fromProfile = false)
     {
         ViewData["MatchId"] = id;
         if (SteamId.TryGetAccountId(steamId, out var accountId))
         {
             ViewData["SteamId"] = steamId;
             ViewData["AccountId"] = accountId;
+            ViewData["FromProfile"] = fromProfile;
         }
         if (id <= 0)
         {
