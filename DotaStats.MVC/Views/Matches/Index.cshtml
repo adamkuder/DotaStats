@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Wyszukaj mecz";
+    ViewData["ShowLandscape"] = true;
+}
+
+<section class="lobby lookup-panel">
+    <h1><svg class="icon" aria-hidden="true"><use href="#swords" /></svg>@ViewData["Title"]</h1>
+    <form asp-action="Details" method="get" class="lookup-form">
+        <label for="matchId">ID meczu</label>
+        <div class="lookup-field">
+            <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+            <input id="matchId" name="id" class="form-control" inputmode="numeric" pattern="[1-9][0-9]{0,18}" maxlength="19" required />
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Pokaż wynik i statystyki</button>
+    </form>
+</section>

@@ -1,0 +1,14 @@
+<form asp-controller="Players" asp-action="Index" method="get" class="lookup-form">
+    <label for="steamId">SteamID64 (17 cyfr)</label>
+    <div class="lookup-field">
+        <svg class="icon" aria-hidden="true"><use href="#search" /></svg>
+        <input id="steamId" name="steamId" type="text" inputmode="numeric" class="form-control"
+               value="@ViewData["SteamId"]" placeholder="np. 76561198048632981" maxlength="17"
+               pattern="[0-9]{17}" required aria-describedby="steamIdError" />
+    </div>
+    @Html.ValidationMessage("steamId", null, new { id = "steamIdError", @class = "text-danger", role = "alert" })
+    <div class="lookup-buttons">
+        <button type="submit" class="btn btn-primary">Pokaż profil</button>
+        <button type="submit" asp-controller="Players" asp-action="RecentMatches" class="btn btn-outline-secondary">Ostatnie 20 meczów</button>
+    </div>
+</form>

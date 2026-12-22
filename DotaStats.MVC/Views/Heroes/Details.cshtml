@@ -1,20 +1,36 @@
 @model DotaStats.Application.Heroes.HeroOverviewDto
 @{ ViewData["Title"] = Model.Name; }
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">Wszyscy bohaterowie</a>
-<form asp-action="Details" asp-route-id="@Model.HeroId" method="post" class="d-inline">
-    <button class="btn btn-outline-primary mb-3" type="submit">Odśwież bohatera</button>
-</form>
-<h1>@Model.Name</h1>
-@if (Model.ImageUrl is not null) { <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded mb-3" width="384" height="216" /> }
-<dl class="row">
-    <dt class="col-sm-4">Główny atrybut</dt><dd class="col-sm-8">@Model.AttributeLabel</dd>
-    <dt class="col-sm-4">Typ ataku</dt><dd class="col-sm-8">@Model.AttackLabel</dd>
-    <dt class="col-sm-4">Role</dt><dd class="col-sm-8">@string.Join(", ", Model.Roles)</dd>
-    <dt class="col-sm-4">Bazowa siła</dt><dd class="col-sm-8">@(Model.BaseStrength?.ToString() ?? "-")</dd>
-    <dt class="col-sm-4">Bazowa zręczność</dt><dd class="col-sm-8">@(Model.BaseAgility?.ToString() ?? "-")</dd>
-    <dt class="col-sm-4">Bazowa inteligencja</dt><dd class="col-sm-8">@(Model.BaseIntelligence?.ToString() ?? "-")</dd>
-    <dt class="col-sm-4">Prędkość ruchu</dt><dd class="col-sm-8">@(Model.MoveSpeed?.ToString() ?? "-")</dd>
-    <dt class="col-sm-4">Zasięg ataku</dt><dd class="col-sm-8">@(Model.AttackRange?.ToString() ?? "-")</dd>
-    <dt class="col-sm-4">Bazowe obrażenia (bez atrybutów)</dt><dd class="col-sm-8">@(Model.BaseAttackMin?.ToString() ?? "-") - @(Model.BaseAttackMax?.ToString() ?? "-")</dd>
-</dl>
-<p class="text-muted">Wartości bazowe bez premii z przedmiotów i umiejętności.</p>
+<div class="section-bar">
+    <a asp-action="Index" class="btn btn-outline-secondary">Katalog bohaterów</a>
+    <form asp-action="Details" asp-route-id="@Model.HeroId" method="post">
+        <button class="btn btn-outline-primary" type="submit">Odśwież bohatera</button>
+    </form>
+</div>
+<div class="hero-sheet">
+    <section class="hero-identity">
+        <div class="hero-art">
+            <svg class="icon" aria-hidden="true"><use href="#helm" /></svg>
+            @if (Model.ImageUrl is string image)
+            {
+                <img src="@image" alt="" width="384" height="216" />
+            }
+        </div>
+        <h1>@Model.Name</h1>
+        <p>@string.Join(" · ", Model.Roles)</p>
+    </section>
+    <section class="hero-parameters">
+        <h2>Statystyki bazowe</h2>
+        <dl class="stat-strip">
+            <div class="strength"><dt>Siła</dt><dd>@(Model.BaseStrength?.ToString() ?? "-")</dd></div>
+            <div class="agility"><dt>Zręczność</dt><dd>@(Model.BaseAgility?.ToString() ?? "-")</dd></div>
+            <div class="intelligence"><dt>Inteligencja</dt><dd>@(Model.BaseIntelligence?.ToString() ?? "-")</dd></div>
+        </dl>
+        <dl class="hero-facts">
+            <dt>Główny atrybut</dt><dd>@Model.AttributeLabel</dd>
+            <dt>Typ ataku</dt><dd>@Model.AttackLabel</dd>
+            <dt>Prędkość ruchu</dt><dd>@(Model.MoveSpeed?.ToString() ?? "-")</dd>
+            <dt>Zasięg ataku</dt><dd>@(Model.AttackRange?.ToString() ?? "-")</dd>
+            <dt>Obrażenia bez atrybutów</dt><dd>@(Model.BaseAttackMin?.ToString() ?? "-") - @(Model.BaseAttackMax?.ToString() ?? "-")</dd>
+        </dl>
+    </section>
+</div>

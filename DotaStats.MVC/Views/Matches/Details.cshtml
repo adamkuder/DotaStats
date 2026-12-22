@@ -3,96 +3,162 @@
     ViewData["Title"] = $"Mecz {ViewData["MatchId"]}";
     var fromProfile = ViewData["FromProfile"] is true;
 }
-<div class="d-flex flex-wrap gap-2 mb-3">
+<div class="match-toolbar">
     @if (ViewData["SteamId"] is string steamId)
     {
         if (fromProfile)
         {
-            <a asp-controller="Players" asp-action="Details" asp-route-steamId="@steamId" asp-fragment="local-matches" class="btn btn-outline-secondary">Wróć do meczów gracza</a>
+            <a asp-controller="Players" asp-action="Details" asp-route-steamId="@steamId" asp-fragment="local-matches" class="btn btn-outline-secondary">Wróć do profilu</a>
         }
         else
         {
-            <a asp-controller="Players" asp-action="RecentMatches" asp-route-steamId="@steamId" class="btn btn-outline-secondary">Wróć do ostatnich meczów</a>
+            <a asp-controller="Players" asp-action="RecentMatches" asp-route-steamId="@steamId" class="btn btn-outline-secondary">Ostatnie mecze</a>
         }
     }
     else
     {
-        <a asp-controller="Players" asp-action="Index" class="btn btn-outline-secondary">Wyszukaj gracza</a>
+        <a asp-controller="Matches" asp-action="Index" class="btn btn-outline-secondary">Wyszukaj mecz</a>
     }
+    <h1>Mecz @ViewData["MatchId"]</h1>
     <form asp-action="Details" asp-route-id="@ViewData["MatchId"]" asp-route-steamId="@ViewData["SteamId"]"
           asp-route-fromProfile="@(fromProfile ? "true" : null)" method="post">
         <button class="btn btn-outline-primary" type="submit">Odśwież mecz</button>
     </form>
 </div>
-<h1>Mecz @ViewData["MatchId"]</h1>
 @if (ViewData["Error"] is string error)
 {
     <div class="alert alert-warning" role="alert">@error</div>
 }
 else if (Model is not null)
 {
-    <div class="match-result">
-        <strong>Radiant @(Model.RadiantScore?.ToString() ?? "-") : @(Model.DireScore?.ToString() ?? "-") Dire</strong>
-        <span>@(Model.RadiantWin == true ? "Wygrana Radiant" : Model.RadiantWin == false ? "Wygrana Dire" : "Wynik niedostępny")</span>
-        <span>@(Model.StartedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "-") UTC</span>
-        <span>Czas gry @Model.DurationLabel (min:s)</span>
-    </div>
-    @if (Model.Players.Count == 0) { <p class="alert alert-info">Brak danych uczestników tego meczu.</p> }
-    @foreach (var team in new[] { "Radiant", "Dire", "Nieznana drużyna" })
-    {
-        var players = Model.Players.Where(player => player.Team == team).ToList();
-        if (players.Count == 0) { continue; }
-        <h2 class="match-team-heading">@team</h2>
-        <section class="match-scroll-section" data-match-scroll aria-label="Statystyki drużyny @team">
-        <div class="match-scroll-top" tabindex="0" role="region" aria-label="Przewijanie tabeli @team"><div></div></div>
-        <div class="table-responsive match-team-table" tabindex="0" role="region" aria-label="Gracze drużyny @team - statystyki, ekwipunek i rozwój">
-            <table class="table table-striped align-middle match-players-table">
-                <thead><tr><th scope="col">Gracz / bohater</th><th scope="col">Zabójstwa</th><th scope="col">Śmierci</th><th scope="col">Asysty</th><th scope="col">GPM</th><th scope="col">XPM</th><th scope="col">Last hits</th><th scope="col">Denies</th><th scope="col">Obrażenia bohaterów</th><th scope="col">Obrażenia budowli</th><th scope="col">Leczenie</th><th scope="col">Ekwipunek</th><th scope="col">Rozwój bohatera</th></tr></thead>
-                <tbody>
-                    @foreach (var player in players)
-                    {
-                        var selected = ViewData["AccountId"] is long selectedId && selectedId == player.AccountId;
-                        <tr class="@(selected ? "match-selected-player" : "")">
-                            <td>
-                                <div class="fw-bold">
-                                    @if (player.SteamId64 is string playerSteamId)
-                                    {
-                                        <a asp-controller="Players" asp-action="Details" asp-route-steamId="@playerSteamId">@player.DisplayName</a>
-                                    }
-                                    else
-                                    {
-                                        <span>@player.DisplayName</span>
-                                    }
-                                    @if (selected) { <span class="badge match-selected-badge">Wybrany gracz</span> }
-                                </div>
-                                @if (player.Hero is { } hero)
-                                {
-                                    @if (hero.ImageUrl is not null) { <img src="@hero.ImageUrl" alt="" width="48" height="27" loading="lazy" class="rounded me-1" /> }
-                                    <a asp-controller="Heroes" asp-action="Details" asp-route-id="@hero.HeroId">@hero.Name</a>
-                                }
-                                else { <span>Bohater #@player.HeroId</span> }
-                            </td>
-                            <td>@(player.Kills?.ToString() ?? "-")</td><td>@(player.Deaths?.ToString() ?? "-")</td><td>@(player.Assists?.ToString() ?? "-")</td>
-                            <td>@(player.GoldPerMin?.ToString() ?? "-")</td><td>@(player.XpPerMin?.ToString() ?? "-")</td>
-                            <td>@(player.LastHits?.ToString() ?? "-")</td><td>@(player.Denies?.ToString() ?? "-")</td>
-                            <td>@(player.HeroDamage?.ToString() ?? "-")</td><td>@(player.TowerDamage?.ToString() ?? "-")</td><td>@(player.HeroHealing?.ToString() ?? "-")</td>
-                            @if (player.Build is { } build)
-                            {
-                                <partial name="_PlayerBuild" model="build" />
-                            }
-                            else
-                            {
-                                <td>Brak danych ekwipunku</td><td>Brak danych rozwoju</td>
-                            }
-                        </tr>
-                    }
-                </tbody>
-            </table>
+    var winner = Model.RadiantWin switch { true => "radiant", false => "dire", null => "unknown" };
+    <section class="score-banner @winner" aria-label="Wynik meczu">
+        <h2>@(Model.RadiantWin == true ? "Zwycięstwo Radiant" : Model.RadiantWin == false ? "Zwycięstwo Dire" : "Wynik niedostępny")</h2>
+        <div class="score-line">
+            <div class="score-radiant">
+                <svg class="icon" aria-hidden="true"><use href="#sun" /></svg>
+                <span>Radiant</span>
+                <strong>@(Model.RadiantScore?.ToString() ?? "-")</strong>
+            </div>
+            <span class="game-time" title="Czas gry">@Model.DurationLabel</span>
+            <div class="score-dire">
+                <strong>@(Model.DireScore?.ToString() ?? "-")</strong>
+                <span>Dire</span>
+                <svg class="icon" aria-hidden="true"><use href="#flame" /></svg>
+            </div>
         </div>
-        </section>
+        @if (Model.StartedAt is { } startedAt)
+        {
+            <time class="match-date" title="Początek meczu (UTC)" datetime="@(startedAt.UtcDateTime.ToString("s"))Z">@startedAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm")</time>
+        }
+    </section>
+    @if (Model.Players.Count == 0)
+    {
+        <p class="empty-state">Brak danych uczestników tego meczu.</p>
     }
-    <p class="text-muted">GPM to złoto na minutę, XPM to doświadczenie na minutę. „-” oznacza brak danych, „∅” pusty slot.</p>
-    <a href="https://www.opendota.com/matches/@Model.MatchId" target="_blank" rel="noopener noreferrer">Mecz w OpenDota</a>
+    else
+    {
+        <div class="match-board" data-match-board>
+            <div class="screen-tabs board-options" role="group" aria-label="Widoczne kolumny" hidden>
+                <button type="button" data-mode="stats" aria-pressed="true">Statystyki</button>
+                <button type="button" data-mode="equipment" aria-pressed="false">Ekwipunek</button>
+                <button type="button" data-mode="development" aria-pressed="false">Rozwój</button>
+                <button type="button" data-mode="all" aria-pressed="false">Wszystko</button>
+            </div>
+            @foreach (var team in new[] { "Radiant", "Dire", "Nieznana drużyna" })
+            {
+                var players = Model.Players.Where(player => player.Team == team).ToList();
+                if (players.Count == 0) { continue; }
+                var side = team switch { "Radiant" => "radiant", "Dire" => "dire", _ => "unknown" };
+                <section class="match-scroll-section @side" data-match-scroll aria-label="Statystyki drużyny @team">
+                    <h2 class="match-team-heading">
+                        @if (side != "unknown")
+                        {
+                            <svg class="icon" aria-hidden="true"><use href="@(side == "radiant" ? "#sun" : "#flame")" /></svg>
+                        }
+                        @team
+                    </h2>
+                    <div class="match-scroll-top" tabindex="0" role="region" aria-label="Przewijanie tabeli @team" hidden><div></div></div>
+                    <div class="table-responsive match-team-table" tabindex="0" role="region" aria-label="Gracze drużyny @team">
+                        <table class="table table-striped align-middle match-players-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Gracz / bohater</th>
+                                    <th scope="col" title="Zabójstwa">K</th>
+                                    <th scope="col" title="Śmierci">D</th>
+                                    <th scope="col" title="Asysty">A</th>
+                                    <th scope="col" class="stat-cell" title="Złoto na minutę">GPM</th>
+                                    <th scope="col" class="stat-cell" title="Doświadczenie na minutę">XPM</th>
+                                    <th scope="col" class="stat-cell">Last hits</th>
+                                    <th scope="col" class="stat-cell">Denies</th>
+                                    <th scope="col" class="stat-cell">Obrażenia bohaterów</th>
+                                    <th scope="col" class="stat-cell">Obrażenia budowli</th>
+                                    <th scope="col" class="stat-cell">Leczenie</th>
+                                    <th scope="col" class="match-equipment-cell">Ekwipunek</th>
+                                    <th scope="col" class="match-development-cell">Rozwój bohatera</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var player in players)
+                                {
+                                    var selected = ViewData["AccountId"] is long selectedId && selectedId == player.AccountId;
+                                    <tr class="@(selected ? "match-selected-player" : "")">
+                                        <td>
+                                            <div class="combatant">
+                                                @if (player.Hero?.ImageUrl is string image)
+                                                {
+                                                    <img class="portrait" src="@image" alt="" width="64" height="36" loading="lazy" />
+                                                }
+                                                <div>
+                                                    @if (player.SteamId64 is string playerSteamId)
+                                                    {
+                                                        <a asp-controller="Players" asp-action="Details" asp-route-steamId="@playerSteamId">@player.DisplayName</a>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>@player.DisplayName</span>
+                                                    }
+                                                    @if (selected) { <span class="selected-mark" title="Wybrany gracz" aria-label="Wybrany gracz">◆</span> }
+                                                    @if (player.Hero is { } hero)
+                                                    {
+                                                        <a class="hero-name" asp-controller="Heroes" asp-action="Details" asp-route-id="@hero.HeroId">@hero.Name</a>
+                                                    }
+                                                    else { <span class="hero-name">Bohater #@player.HeroId</span> }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@(player.Kills?.ToString() ?? "-")</td>
+                                        <td>@(player.Deaths?.ToString() ?? "-")</td>
+                                        <td>@(player.Assists?.ToString() ?? "-")</td>
+                                        <td class="stat-cell gold">@(player.GoldPerMin?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.XpPerMin?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.LastHits?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.Denies?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.HeroDamage?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.TowerDamage?.ToString() ?? "-")</td>
+                                        <td class="stat-cell">@(player.HeroHealing?.ToString() ?? "-")</td>
+                                        @if (player.Build is { } build)
+                                        {
+                                            <partial name="_PlayerBuild" model="build" />
+                                        }
+                                        else
+                                        {
+                                            <td class="match-equipment-cell">Brak danych ekwipunku</td>
+                                            <td class="match-development-cell">Brak danych rozwoju</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            }
+        </div>
+    }
+    <div class="board-footer">
+        <span>K / D / A oznacza zabójstwa, śmierci i asysty. GPM to złoto na minutę, a XPM to doświadczenie na minutę.</span>
+        <a href="https://www.opendota.com/matches/@Model.MatchId" target="_blank" rel="noopener noreferrer">Mecz w OpenDota</a>
+    </div>
 }
 
 @section Scripts {

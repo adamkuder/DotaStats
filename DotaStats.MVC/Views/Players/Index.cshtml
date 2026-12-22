@@ -1,19 +1,14 @@
 @inject IWebHostEnvironment Environment
-@{ ViewData["Title"] = "Wyszukaj gracza"; }
+@{
+    ViewData["Title"] = "Wyszukaj gracza";
+    ViewData["ShowLandscape"] = true;
+}
 
-<h1>@ViewData["Title"]</h1>
-<form asp-controller="Players" asp-action="Index" method="get" class="search-panel">
-    <label for="steamId" class="form-label">SteamID64 (17 cyfr)</label>
-    <input id="steamId" name="steamId" type="text" inputmode="numeric" class="form-control"
-           value="@ViewData["SteamId"]" placeholder="np. 76561198048632981" maxlength="17"
-           pattern="[0-9]{17}" required aria-describedby="steamIdError" />
-    @Html.ValidationMessage("steamId", null, new { id = "steamIdError", @class = "text-danger", role = "alert" })
-    <div class="d-flex flex-wrap gap-2 mt-3">
-        <button type="submit" class="btn btn-primary">Pokaż profil</button>
-        <button type="submit" asp-action="RecentMatches" class="btn btn-outline-secondary">Ostatnie 20 meczów</button>
-    </div>
+<section class="lobby lookup-panel">
+    <h1><svg class="icon" aria-hidden="true"><use href="#crest" /></svg>@ViewData["Title"]</h1>
+    <partial name="_PlayerSearch" />
     @if (Environment.IsDevelopment())
     {
-        <a asp-action="Create" class="d-inline-block mt-3">Dodaj gracza testowego</a>
+        <a asp-action="Create" class="test-player-link">Dodaj gracza testowego</a>
     }
-</form>
+</section>

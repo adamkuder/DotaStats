@@ -1,4 +1,5 @@
 using System.Net;
+using DotaStats.MVC.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DotaStats.Infrastructure.Tests;
@@ -36,6 +37,55 @@ public class PlayerViewTests
         var matches = await browser.GetStringAsync($"/Players/RecentMatches?steamId={steamId}");
         Assert.Contains("/Matches/Details/100", matches);
     }
+
+    [Fact]
+    public async Task MainMenuProvidesPlayerSearchAndMatchLookup()
+    {
+        using var app = new MvcTestApplication();
+        using var browser = app.CreateBrowser();
+        var menu = await browser.GetStringAsync("/");
+        Assert.Contains("action=\"/Players\"", menu);
+        Assert.Contains("formaction=\"/Players/RecentMatches\"", menu);
+        Assert.Contains("href=\"/Matches\"", menu);
+        Assert.Contains("href=\"/Heroes\"", menu);
+
+        var lookup = await browser.GetStringAsync("/Matches");
+        Assert.Contains("action=\"/Matches/Details\"", lookup);
+        Assert.Contains("name=\"id\"", lookup);
+        Assert.Equal(0, app.Api.Calls);
+
+        var match = await browser.GetStringAsync("/Matches/Details?id=100");
+        Assert.Contains("Zwycięstwo Radiant", WebUtility.HtmlDecode(match));
+        Assert.Contains(">2023-11-14 22:13</time>", match);
+        Assert.Contains("data-match-board", match);
+        Assert.Contains("data-mode=\"equipment\"", match);
+        Assert.Contains("data-mode=\"development\"", match);
+        Assert.Contains("data-mode=\"all\"", match);
+    }
+
+    [Fact]
+    public async Task ProfileShowsRecordAndLinksToTheSamePlayersStatistics()
+    {
+        using var app = new MvcTestApplication();
+        using var browser = app.CreateBrowser();
+        const string steamId = "76561198859930573";
+        var profile = await browser.GetStringAsync($"/Players/Details?steamId={steamId}");
+        Assert.Contains("max=\"4\" value=\"1\"", profile);
+        Assert.Contains($"/Players/RecentMatches?steamId={steamId}", profile);
+        Assert.Contains($"/Heroes/Player?steamId={steamId}", profile);
+    }
+
+    [Theory]
+    [InlineData(null, "Brak rangi")]
+    [InlineData(0, "Brak rangi")]
+    [InlineData(11, "Herald I")]
+    [InlineData(63, "Ancient III")]
+    [InlineData(75, "Divine V")]
+    [InlineData(80, "Immortal")]
+    [InlineData(67, "Brak danych")]
+    [InlineData(91, "Brak danych")]
+    public void ProfileFormatsRankMedalAndLevel(int? tier, string expected) =>
+        Assert.Equal(expected, PlayerRank.Format(tier));
 
     [Fact]
     public async Task ProfileDatesShowMinutesWithoutAnOffset()

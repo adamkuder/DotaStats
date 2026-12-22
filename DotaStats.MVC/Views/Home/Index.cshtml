@@ -1,13 +1,21 @@
-@{ ViewData["Title"] = "Statystyki Dota 2"; }
+@{
+    ViewData["Title"] = "Statystyki Dota 2";
+    ViewData["ShowLandscape"] = true;
+}
 
-<h1>@ViewData["Title"]</h1>
-<nav class="overview" aria-label="Statystyki Dota 2">
-    <a class="overview-link" asp-controller="Players" asp-action="Index">
-        <strong>Profil i mecze gracza</strong>
-        <span>Ranga, bilans i ostatnie 20 meczów po podaniu SteamID64.</span>
-    </a>
-    <a class="overview-link" asp-controller="Heroes" asp-action="Index">
-        <strong>Katalog bohaterów</strong>
-        <span>Role, atrybuty i parametry ataku każdego bohatera.</span>
-    </a>
-</nav>
+<div class="lobby">
+    <section class="lookup-panel">
+        <h1><svg class="icon" aria-hidden="true"><use href="#crest" /></svg>Statystyki gracza</h1>
+        <partial name="_PlayerSearch" />
+    </section>
+    <nav class="lobby-links" aria-label="Skróty">
+        <a asp-controller="Heroes" asp-action="Index">
+            <svg class="icon" aria-hidden="true"><use href="#helm" /></svg>
+            Katalog bohaterów
+        </a>
+        <a asp-controller="Matches" asp-action="Index">
+            <svg class="icon" aria-hidden="true"><use href="#swords" /></svg>
+            Wyszukaj mecz po ID
+        </a>
+    </nav>
+</div>

@@ -3,29 +3,55 @@
     ViewData["Title"] = Model.PersonaName ?? "Profil gracza";
 }
 
-<a asp-action="Index" class="btn btn-outline-secondary mb-3">Wyszukaj innego gracza</a>
-<a asp-controller="Heroes" asp-action="Player" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Bohaterowie gracza</a>
-<a asp-action="RecentMatches" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Ostatnie 20 meczów</a>
-<h1>@(Model.PersonaName ?? "Gracz bez nazwy")</h1>
-
-@if (DotaStats.Application.Player.SteamAvatar.GetUrl(Model.AvatarUrl) is string avatar)
-{
-    <img src="@avatar" alt="Awatar gracza" width="96" height="96" class="rounded mb-3" />
-}
-
-<dl class="row">
-    <dt class="col-sm-3">Account ID</dt>
-    <dd class="col-sm-9">@Model.AccountId</dd>
-    <dt class="col-sm-3">SteamID64</dt>
-    <dd class="col-sm-9">@(Model.SteamId64 ?? "Brak danych")</dd>
-    <dt class="col-sm-3">Ranga</dt>
-    <dd class="col-sm-9">@(Model.RankTier?.ToString() ?? "Brak danych")</dd>
-    <dt class="col-sm-3">Pobrano profil</dt>
-    <dd class="col-sm-9">@(Model.ProfileFetchedAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
-</dl>
-
-<div id="match-statistics" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Bilans meczów</h2>
+<partial name="_PlayerTabs" />
+<section class="profile-banner" id="match-statistics">
+    <div class="profile-identity">
+        <div class="player-avatar">
+            @if (DotaStats.Application.Player.SteamAvatar.GetUrl(Model.AvatarUrl) is string avatar)
+            {
+                <img src="@avatar" alt="Awatar gracza" width="96" height="96" />
+            }
+            else
+            {
+                <svg class="icon" aria-hidden="true"><use href="#helm" /></svg>
+            }
+        </div>
+        <div>
+            <h1>@(Model.PersonaName ?? "Gracz bez nazwy")</h1>
+            <div class="account-id">SteamID64 @Model.SteamId64</div>
+            <div class="account-id">ID konta @Model.AccountId</div>
+        </div>
+        <div class="player-rank">
+            <svg class="icon" aria-hidden="true"><use href="#crest" /></svg>
+            <strong><span class="visually-hidden">Ranga </span>@PlayerRank.Format(Model.RankTier)</strong>
+        </div>
+    </div>
+    <div class="profile-summary">
+        @if (Model.MatchSummary is { } summary)
+        {
+            var winRate = summary.TotalMatches > 0 ? $"{100m * summary.Wins / summary.TotalMatches:0.0}%" : "-";
+            <dl class="stat-strip">
+                <div><dt>Mecze</dt><dd>@summary.TotalMatches</dd></div>
+                <div><dt>Wygrane</dt><dd class="positive">@summary.Wins</dd></div>
+                <div><dt>Przegrane</dt><dd class="negative">@summary.Losses</dd></div>
+                <div><dt>Skuteczność</dt><dd>@winRate</dd></div>
+            </dl>
+            @if (summary.TotalMatches > 0)
+            {
+                <meter class="win-meter" min="0" max="@summary.TotalMatches" value="@summary.Wins" aria-label="Udział zwycięstw">@winRate</meter>
+            }
+        }
+        else
+        {
+            <p class="text-warning" role="status">@(Model.MatchSummaryError ?? "Brak danych o meczach.")</p>
+        }
+    </div>
+</section>
+<div class="profile-actions">
+    <dl class="profile-timestamp">
+        <dt>Pobrano profil</dt>
+        <dd>@(Model.ProfileFetchedAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
+    </dl>
     <form id="refresh-statistics-form" asp-controller="Players" asp-action="Details"
           asp-route-steamId="@Model.SteamId64" asp-fragment="match-statistics" method="post">
         <button id="refresh-statistics-button" type="submit" class="btn btn-outline-primary">
@@ -33,21 +59,6 @@
         </button>
     </form>
 </div>
-@if (Model.MatchSummary is { } summary)
-{
-    <dl class="row">
-        <dt class="col-sm-3">Rozegrane mecze</dt>
-        <dd class="col-sm-9">@summary.TotalMatches</dd>
-        <dt class="col-sm-3">Wygrane</dt>
-        <dd class="col-sm-9">@summary.Wins</dd>
-        <dt class="col-sm-3">Przegrane</dt>
-        <dd class="col-sm-9">@summary.Losses</dd>
-    </dl>
-}
-else
-{
-    <p class="text-warning" role="status">@(Model.MatchSummaryError ?? "Liczba meczów jest niedostępna.")</p>
-}
 
 @if (Model.SyncState is { } sync)
 {
@@ -79,11 +90,11 @@ else
     </details>
 }
 
-<div id="local-matches" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Mecze zapisane lokalnie <span class="badge bg-secondary">@Model.MatchPlayers.Count</span></h2>
+<div id="local-matches" class="section-bar">
+    <h2 class="mb-0">Zapisane mecze <span class="count">@Model.MatchPlayers.Count</span></h2>
     <form asp-action="RefreshMatches" method="post">
         <input type="hidden" name="steamId" value="@Model.SteamId64" />
-        <button type="submit" class="btn btn-outline-primary">Pobierz ostatnie 20 meczów</button>
+        <button type="submit" class="btn btn-primary">Pobierz ostatnie 20 meczów</button>
     </form>
 </div>
 @if (TempData[$"MatchRefreshError:{Model.SteamId64}"] is string matchRefreshError)
@@ -96,20 +107,18 @@ else if (TempData[$"MatchRefreshStatus:{Model.SteamId64}"] is string matchRefres
 }
 @if (Model.MatchPlayers.Count == 0)
 {
-    <p class="text-muted">Brak zapisanych meczów.</p>
+    <p class="empty-state">Brak zapisanych meczów.</p>
 }
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table table-striped align-middle compact-table">
             <thead>
                 <tr>
                     <th scope="col">ID meczu</th>
                     <th scope="col">Slot</th>
                     <th scope="col">Bohater</th>
-                    <th scope="col">Zabójstwa</th>
-                    <th scope="col">Śmierci</th>
-                    <th scope="col">Asysty</th>
+                    <th scope="col">K / D / A</th>
                     <th scope="col">GPM</th>
                     <th scope="col">XPM</th>
                     <th scope="col">Last hits</th>
@@ -130,10 +139,16 @@ else
                             </a>
                         </td>
                         <td>@match.PlayerSlot</td>
-                        <td>@match.Hero.LocalizedName</td>
-                        <td>@(match.Kills?.ToString() ?? "-")</td>
-                        <td>@(match.Deaths?.ToString() ?? "-")</td>
-                        <td>@(match.Assists?.ToString() ?? "-")</td>
+                        <td>
+                            <a class="portrait-link" asp-controller="Heroes" asp-action="Details" asp-route-id="@match.HeroId">
+                                @if (match.Hero.ImageUrl is string image)
+                                {
+                                    <img src="@image" alt="" width="56" height="32" loading="lazy" />
+                                }
+                                @match.Hero.LocalizedName
+                            </a>
+                        </td>
+                        <td class="kda">@(match.Kills?.ToString() ?? "-") / @(match.Deaths?.ToString() ?? "-") / @(match.Assists?.ToString() ?? "-")</td>
                         <td>@(match.GoldPerMin?.ToString() ?? "-")</td>
                         <td>@(match.XpPerMin?.ToString() ?? "-")</td>
                         <td>@(match.LastHits?.ToString() ?? "-")</td>

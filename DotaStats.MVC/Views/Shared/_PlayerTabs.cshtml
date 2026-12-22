@@ -1,0 +1,12 @@
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var steamId = ViewData["SteamId"];
+}
+<nav class="screen-tabs" aria-label="Statystyki gracza">
+    <a asp-controller="Players" asp-action="Details" asp-route-steamId="@steamId" aria-current="@(action == "Details" ? "page" : null)">Profil</a>
+    <a asp-controller="Players" asp-action="RecentMatches" asp-route-steamId="@steamId" aria-current="@(action == "RecentMatches" ? "page" : null)">Ostatnie mecze</a>
+    <a asp-controller="Heroes" asp-action="Player" asp-route-steamId="@steamId" aria-current="@(action == "Player" ? "page" : null)">Bohaterowie</a>
+    <a asp-controller="Players" asp-action="Index" class="change-player">
+        <svg class="icon" aria-hidden="true"><use href="#search" /></svg>Inny gracz
+    </a>
+</nav>

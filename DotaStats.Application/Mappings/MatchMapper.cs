@@ -14,7 +14,6 @@ public static partial class MatchMapper
     public static partial MatchPlayerDto ToDto(this Entities.MatchPlayer matchPlayer);
 
     [MapperIgnoreSource(nameof(Entities.Hero.MatchPlayers))]
-    [MapperIgnoreSource(nameof(Entities.Hero.ImageUrl))]
     [MapperIgnoreSource(nameof(Entities.Hero.PrimaryAttribute))]
     [MapperIgnoreSource(nameof(Entities.Hero.AttackType))]
     [MapperIgnoreSource(nameof(Entities.Hero.Roles))]
@@ -29,4 +28,3 @@ public static partial class MatchMapper
     [MapperIgnoreSource(nameof(Entities.Hero.PlayerHeroStats))]
     public static partial HeroDto ToDto(this Entities.Hero hero);
 }
-

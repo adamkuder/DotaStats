@@ -1,43 +1,58 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var showLandscape = ViewData["ShowLandscape"] is true;
+    var active = (controller, action) switch
+    {
+        ("Home", "Index") => "Home",
+        ("Home", _) => action,
+        ("Heroes", "Player") => "Players",
+        _ => controller
+    };
 }
 <!DOCTYPE html>
 <html lang="pl" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101519" />
+    <meta name="theme-color" content="#10181e" />
     <title>@ViewData["Title"] · DotaStats</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/emblem.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(showLandscape ? "dashboard" : "data-screen")">
+    <partial name="_GameIcons" />
     <a class="skip-link" href="#main-content">Przejdź do treści</a>
+    <div class="scene" aria-hidden="true">
+        <img src="~/images/sentinel.jpg" asp-append-version="true" alt="" width="1672" height="941" fetchpriority="high" />
+    </div>
     <header class="site-header">
-        <nav class="navbar navbar-expand-md" aria-label="Nawigacja główna">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true">D</span> DotaStats</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation" aria-expanded="false" aria-label="Rozwiń nawigację">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="main-navigation">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">Start</a></li>
-                        <li class="nav-item"><a class="nav-link @(controller == "Players" ? "active" : "")" aria-current="@(controller == "Players" ? "page" : null)" asp-controller="Players" asp-action="Index">Gracze</a></li>
-                        <li class="nav-item"><a class="nav-link @(controller == "Heroes" ? "active" : "")" aria-current="@(controller == "Heroes" ? "page" : null)" asp-controller="Heroes" asp-action="Index">Bohaterowie</a></li>
-                        <li class="nav-item"><a class="nav-link @(controller == "Home" && action == "About" ? "active" : "")" aria-current="@(controller == "Home" && action == "About" ? "page" : null)" asp-controller="Home" asp-action="About">O projekcie</a></li>
-                    </ul>
-                </div>
+        <nav class="navbar navbar-expand-lg shell" aria-label="Nawigacja główna">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <img src="~/images/emblem.svg" width="46" height="46" alt="" />
+                <span>Dota<span>Stats</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="main-navigation">
+                <ul class="navbar-nav">
+                    @foreach (var (routeName, label) in new[] { ("Home", "Start"), ("Players", "Gracze"), ("Heroes", "Bohaterowie"), ("Matches", "Mecze") })
+                    {
+                        <li><a asp-controller="@routeName" asp-action="Index" aria-current="@(active == routeName ? "page" : null)">@label</a></li>
+                    }
+                </ul>
+                <a class="about-link" asp-controller="Home" asp-action="About" aria-current="@(active == "About" ? "page" : null)">
+                    <svg class="icon" aria-hidden="true"><use href="#info" /></svg>O projekcie
+                </a>
             </div>
         </nav>
     </header>
-    <div class="container site-content">
-        <main id="main-content" tabindex="-1">@RenderBody()</main>
-    </div>
+    <main class="shell site-content" id="main-content" tabindex="-1">@RenderBody()</main>
     <footer class="site-footer">
-        <div class="container footer-content">
-            <span>&copy; @DateTime.Now.Year DotaStats <span class="mx-2">/</span> Dane z OpenDota</span>
+        <div class="shell">
+            <span>Dane z <a href="https://www.opendota.com/" rel="noopener noreferrer" target="_blank">OpenDota</a></span>
             <a asp-controller="Home" asp-action="Privacy">Prywatność</a>
         </div>
     </footer>

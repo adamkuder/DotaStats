@@ -9,6 +9,9 @@ namespace DotaStats.MVC.Controllers;
 [EnableRateLimiting(RequestProtection.DataPolicy)]
 public class MatchesController(MatchDetailsService service) : Controller
 {
+    [HttpGet]
+    public IActionResult Index() => View();
+
     [AcceptVerbs("GET", "POST")]
     [ServiceFilter<DataRefreshFilter>]
     public async Task<IActionResult> Details(long id, string? steamId, CancellationToken cancellationToken,

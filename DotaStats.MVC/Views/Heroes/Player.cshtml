@@ -1,20 +1,19 @@
 @model IReadOnlyList<DotaStats.Application.Heroes.PlayerHeroStatsDto>
 @{ ViewData["Title"] = "Bohaterowie gracza"; }
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <a asp-controller="Players" asp-action="Details" asp-route-steamId="@ViewData["SteamId"]" class="btn btn-outline-secondary">Wróć do profilu</a>
+<partial name="_PlayerTabs" />
+<div class="section-bar">
+    <h1>@ViewData["Title"]</h1>
     <form asp-action="Player" asp-route-steamId="@ViewData["SteamId"]" method="post">
         <button class="btn btn-outline-primary" type="submit">Odśwież statystyki</button>
     </form>
-    <a asp-action="Index" class="btn btn-outline-secondary">Katalog bohaterów</a>
 </div>
-<h1>Bohaterowie gracza</h1>
-<p class="text-muted">
-    SteamID64 @ViewData["SteamId"]
+<div class="table-summary">
+    <span>SteamID64 @ViewData["SteamId"]</span>
     @if (Model.Count > 0)
     {
-        <span> · Liczba bohaterów: @Model.Count</span>
+        <span>Liczba bohaterów: @Model.Count</span>
     }
-</p>
+</div>
 @if (ViewData["Error"] is string error)
 {
     <div class="alert alert-warning" role="alert">@error</div>
@@ -33,12 +32,18 @@ else
                 {
                     <tr>
                         <td>
-                            @if (stat.Hero?.ImageUrl is string imageUrl) { <img src="@imageUrl" alt="" width="64" height="36" loading="lazy" class="rounded me-2" /> }
+                            @if (stat.Hero?.ImageUrl is string imageUrl) { <img src="@imageUrl" alt="" width="64" height="36" loading="lazy" class="portrait me-2" /> }
                             @if (stat.Hero is not null) { <a asp-action="Details" asp-route-id="@stat.HeroId">@stat.HeroName</a> }
                             else { @stat.HeroName }
                         </td>
-                        <td>@stat.Games</td><td>@stat.Wins</td><td>@stat.Losses</td>
-                        <td>@(stat.WinRate is { } rate ? $"{rate:0.0}%" : "-")</td>
+                        <td>@stat.Games</td><td class="positive">@stat.Wins</td><td class="negative">@stat.Losses</td>
+                        <td>
+                            @(stat.WinRate is { } rate ? $"{rate:0.0}%" : "-")
+                            @if (stat.Games > 0)
+                            {
+                                <meter class="win-meter" min="0" max="@stat.Games" value="@stat.Wins" aria-label="Udział zwycięstw"></meter>
+                            }
+                        </td>
                         <td>@(stat.LastPlayedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</td>
                     </tr>
                 }
