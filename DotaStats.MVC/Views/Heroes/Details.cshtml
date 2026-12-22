@@ -1,19 +1,20 @@
 @model DotaStats.Application.Heroes.HeroOverviewDto
 @{ ViewData["Title"] = Model.Name; }
 <a asp-action="Index" class="btn btn-outline-secondary mb-3">Wszyscy bohaterowie</a>
-<a asp-action="Details" asp-route-id="@Model.HeroId" asp-route-refresh="true" class="btn btn-outline-primary mb-3">🔄 Odśwież bohatera</a>
+<form asp-action="Details" asp-route-id="@Model.HeroId" method="post" class="d-inline">
+    <button class="btn btn-outline-primary mb-3" type="submit">Odśwież bohatera</button>
+</form>
 <h1>@Model.Name</h1>
 @if (Model.ImageUrl is not null) { <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded mb-3" width="384" height="216" /> }
 <dl class="row">
     <dt class="col-sm-4">Główny atrybut</dt><dd class="col-sm-8">@Model.AttributeLabel</dd>
     <dt class="col-sm-4">Typ ataku</dt><dd class="col-sm-8">@Model.AttackLabel</dd>
     <dt class="col-sm-4">Role</dt><dd class="col-sm-8">@string.Join(", ", Model.Roles)</dd>
-    <dt class="col-sm-4">Bazowa siła</dt><dd class="col-sm-8">@(Model.BaseStrength?.ToString() ?? "—")</dd>
-    <dt class="col-sm-4">Bazowa zręczność</dt><dd class="col-sm-8">@(Model.BaseAgility?.ToString() ?? "—")</dd>
-    <dt class="col-sm-4">Bazowa inteligencja</dt><dd class="col-sm-8">@(Model.BaseIntelligence?.ToString() ?? "—")</dd>
-    <dt class="col-sm-4">Prędkość ruchu</dt><dd class="col-sm-8">@(Model.MoveSpeed?.ToString() ?? "—")</dd>
-    <dt class="col-sm-4">Zasięg ataku</dt><dd class="col-sm-8">@(Model.AttackRange?.ToString() ?? "—")</dd>
-    <dt class="col-sm-4">Bazowe obrażenia (bez atrybutów)</dt><dd class="col-sm-8">@(Model.BaseAttackMin?.ToString() ?? "—") – @(Model.BaseAttackMax?.ToString() ?? "—")</dd>
+    <dt class="col-sm-4">Bazowa siła</dt><dd class="col-sm-8">@(Model.BaseStrength?.ToString() ?? "-")</dd>
+    <dt class="col-sm-4">Bazowa zręczność</dt><dd class="col-sm-8">@(Model.BaseAgility?.ToString() ?? "-")</dd>
+    <dt class="col-sm-4">Bazowa inteligencja</dt><dd class="col-sm-8">@(Model.BaseIntelligence?.ToString() ?? "-")</dd>
+    <dt class="col-sm-4">Prędkość ruchu</dt><dd class="col-sm-8">@(Model.MoveSpeed?.ToString() ?? "-")</dd>
+    <dt class="col-sm-4">Zasięg ataku</dt><dd class="col-sm-8">@(Model.AttackRange?.ToString() ?? "-")</dd>
+    <dt class="col-sm-4">Bazowe obrażenia (bez atrybutów)</dt><dd class="col-sm-8">@(Model.BaseAttackMin?.ToString() ?? "-") - @(Model.BaseAttackMax?.ToString() ?? "-")</dd>
 </dl>
-<p class="text-muted">Parametry według OpenDota, bez modyfikatorów przedmiotów i umiejętności.</p>
-
+<p class="text-muted">Wartości bazowe bez premii z przedmiotów i umiejętności.</p>

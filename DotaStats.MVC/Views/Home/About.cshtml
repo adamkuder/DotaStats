@@ -1,14 +1,5 @@
-﻿@model About
-@{
-}
+@model About
+@{ ViewData["Title"] = Model.Title; }
+
 <h1>@Model.Title</h1>
-
-<div class="alert alert-primary">@Model.Description</div>
-
-<p>Tags:</p>
-<ul>
-    @foreach (var tag in Model.Tags)
-    {
-        <li>@tag</li>
-    }
-</ul>
+<p class="text-muted">@Model.Description</p>

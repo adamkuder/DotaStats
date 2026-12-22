@@ -20,15 +20,18 @@ public partial class OpenDotaMatchDetailsClient(HttpClient httpClient) : IMatchD
             var data = await response.Content.ReadFromJsonAsync<DetailsResponse>(cancellationToken: cancellationToken);
             if (data is null || data.MatchId != matchId || data.StartTime is < 0 or > 253402300799
                 || data.Duration < 0 || data.RadiantScore < 0 || data.DireScore < 0
-                || data.Players?.Any(p => p is null || p.PlayerSlot is < 0 or > 255 || p.Kills < 0 || p.Deaths < 0 || p.Assists < 0) == true)
+                || data.Players is not { Length: > 0 and <= 256 }
+                || data.Players.Any(p => p is null || p.PlayerSlot is not (>= 0 and <= 255)
+                    || p.Kills < 0 || p.Deaths < 0 || p.Assists < 0)
+                || data.Players.Select(p => p.PlayerSlot).Distinct().Count() != data.Players.Length)
                 throw new MatchDataException("OpenDota zwróciło niepoprawne szczegóły meczu.");
-            var catalog = await LoadBuildCatalog(data.Players ?? [], cancellationToken);
+            var catalog = await LoadBuildCatalog(data.Players, cancellationToken);
             return new MatchDetailsDto
             {
                 MatchId = data.MatchId, DurationSeconds = data.Duration, RadiantWin = data.RadiantWin,
                 RadiantScore = data.RadiantScore, DireScore = data.DireScore,
                 StartedAt = data.StartTime is > 0 ? DateTimeOffset.FromUnixTimeSeconds(data.StartTime.Value) : null,
-                Players = (data.Players ?? []).Select(p => new MatchParticipantDto
+                Players = data.Players.Select(p => new MatchParticipantDto
                 {
                     PlayerSlot = p.PlayerSlot, AccountId = p.AccountId, PersonaName = p.PersonaName,
                     Build = CreateBuild(p, catalog), HeroId = p.HeroId, Kills = p.Kills, Deaths = p.Deaths, Assists = p.Assists,

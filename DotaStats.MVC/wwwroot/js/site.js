@@ -1,4 +1,21 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+const form = document.getElementById('refresh-statistics-form');
+const button = document.getElementById('refresh-statistics-button');
+const label = document.getElementById('refresh-statistics-label');
+const initialLabel = label.textContent;
 
-// Write your JavaScript code.
+form.addEventListener('submit', event => {
+    if (button.disabled) {
+        event.preventDefault();
+        return;
+    }
+
+    button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    label.textContent = 'Odświeżanie…';
+});
+
+window.addEventListener('pageshow', () => {
+    button.disabled = false;
+    form.removeAttribute('aria-busy');
+    label.textContent = initialLabel;
+});

@@ -52,7 +52,7 @@ public partial class OpenDotaMatchDetailsClient
                 var entry = slot.Id is > 0 ? catalog.ItemsById.GetValueOrDefault(slot.Id.Value) : null;
                 return new MatchBuildItemDto { Slot = slot.Slot, ItemId = slot.Id, Name = entry?.Name, ImageUrl = Image(entry?.Image) };
             }).ToList(),
-            Purchases = (p.PurchaseLog ?? []).Select(entry =>
+            Purchases = (p.PurchaseLog ?? []).Where(entry => entry is not null).Select(entry =>
             {
                 var item = catalog.Items.GetValueOrDefault(entry.Key ?? "");
                 return new MatchPurchaseDto { Key = entry.Key ?? "", Name = item?.Name,
@@ -65,7 +65,7 @@ public partial class OpenDotaMatchDetailsClient
                 return new MatchAbilityUpgradeDto { AbilityId = id, Order = index + 1,
                     Name = ability?.Name, ImageUrl = Image(ability?.Image) };
             }).ToList(),
-            NeutralHistory = (p.NeutralItemHistory ?? []).Select(entry => new MatchNeutralItemDto
+            NeutralHistory = (p.NeutralItemHistory ?? []).Where(entry => entry is not null).Select(entry => new MatchNeutralItemDto
             {
                 TimeSeconds = entry.Time, ItemKey = entry.Item, EnhancementKey = entry.Enhancement,
                 ItemName = catalog.Items.GetValueOrDefault(entry.Item ?? "")?.Name,
@@ -81,7 +81,7 @@ public partial class OpenDotaMatchDetailsClient
         Dictionary<string, CatalogEntry> abilities, Dictionary<string, string> abilityIds)
     {
         public Dictionary<string, CatalogEntry> Items { get; } = items;
-        public Dictionary<int, CatalogEntry> ItemsById { get; } = items.Values.Where(x => x.Id > 0)
+        public Dictionary<int, CatalogEntry> ItemsById { get; } = items.Values.Where(x => x?.Id > 0)
             .GroupBy(x => x.Id!.Value).ToDictionary(group => group.Key, group => group.First());
         public Dictionary<string, CatalogEntry> Abilities { get; } = abilities;
         public Dictionary<string, string> AbilityIds { get; } = abilityIds;

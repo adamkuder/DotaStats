@@ -19,8 +19,10 @@
     {
         <a asp-controller="Players" asp-action="Index" class="btn btn-outline-secondary">Wyszukaj gracza</a>
     }
-    <a asp-route-refresh="true" asp-action="Details" asp-route-id="@ViewData["MatchId"]" asp-route-steamId="@ViewData["SteamId"]"
-       asp-route-fromProfile="@(fromProfile ? "true" : null)" class="btn btn-outline-primary">🔄 Odśwież mecz</a>
+    <form asp-action="Details" asp-route-id="@ViewData["MatchId"]" asp-route-steamId="@ViewData["SteamId"]"
+          asp-route-fromProfile="@(fromProfile ? "true" : null)" method="post">
+        <button class="btn btn-outline-primary" type="submit">Odśwież mecz</button>
+    </form>
 </div>
 <h1>Mecz @ViewData["MatchId"]</h1>
 @if (ViewData["Error"] is string error)
@@ -29,21 +31,21 @@
 }
 else if (Model is not null)
 {
-    <div class="card mb-4"><div class="card-body">
-        <h2 class="h4">@(Model.RadiantWin == true ? "Zwycięstwo Radiant" : Model.RadiantWin == false ? "Zwycięstwo Dire" : "Wynik niedostępny")</h2>
-        <p class="fs-4">Radiant <strong>@(Model.RadiantScore?.ToString() ?? "—") : @(Model.DireScore?.ToString() ?? "—")</strong> Dire</p>
-        <p class="mb-0">Data (UTC): @(Model.StartedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "—") · Czas: @Model.DurationLabel (min:s)</p>
-    </div></div>
+    <div class="match-result">
+        <strong>Radiant @(Model.RadiantScore?.ToString() ?? "-") : @(Model.DireScore?.ToString() ?? "-") Dire</strong>
+        <span>@(Model.RadiantWin == true ? "Wygrana Radiant" : Model.RadiantWin == false ? "Wygrana Dire" : "Wynik niedostępny")</span>
+        <span>@(Model.StartedAt?.UtcDateTime.ToString("yyyy-MM-dd HH:mm") ?? "-") UTC</span>
+        <span>Czas gry @Model.DurationLabel (min:s)</span>
+    </div>
     @if (Model.Players.Count == 0) { <p class="alert alert-info">Brak danych uczestników tego meczu.</p> }
     @foreach (var team in new[] { "Radiant", "Dire", "Nieznana drużyna" })
     {
         var players = Model.Players.Where(player => player.Team == team).ToList();
         if (players.Count == 0) { continue; }
-        <h2 class="h4 match-team-heading">@team</h2>
+        <h2 class="match-team-heading">@team</h2>
         <section class="match-scroll-section" data-match-scroll aria-label="Statystyki drużyny @team">
-        <p class="small text-muted mb-1">Przewiń w prawo, aby zobaczyć ekwipunek i rozwój bohatera. Nazwa gracza pozostaje widoczna.</p>
         <div class="match-scroll-top" tabindex="0" role="region" aria-label="Przewijanie tabeli @team"><div></div></div>
-        <div class="table-responsive match-team-table" tabindex="0" role="region" aria-label="Gracze drużyny @team — statystyki, ekwipunek i rozwój">
+        <div class="table-responsive match-team-table" tabindex="0" role="region" aria-label="Gracze drużyny @team - statystyki, ekwipunek i rozwój">
             <table class="table table-striped align-middle match-players-table">
                 <thead><tr><th scope="col">Gracz / bohater</th><th scope="col">Zabójstwa</th><th scope="col">Śmierci</th><th scope="col">Asysty</th><th scope="col">GPM</th><th scope="col">XPM</th><th scope="col">Last hits</th><th scope="col">Denies</th><th scope="col">Obrażenia bohaterów</th><th scope="col">Obrażenia budowli</th><th scope="col">Leczenie</th><th scope="col">Ekwipunek</th><th scope="col">Rozwój bohatera</th></tr></thead>
                 <tbody>
@@ -70,10 +72,10 @@ else if (Model is not null)
                                 }
                                 else { <span>Bohater #@player.HeroId</span> }
                             </td>
-                            <td>@(player.Kills?.ToString() ?? "—")</td><td>@(player.Deaths?.ToString() ?? "—")</td><td>@(player.Assists?.ToString() ?? "—")</td>
-                            <td>@(player.GoldPerMin?.ToString() ?? "—")</td><td>@(player.XpPerMin?.ToString() ?? "—")</td>
-                            <td>@(player.LastHits?.ToString() ?? "—")</td><td>@(player.Denies?.ToString() ?? "—")</td>
-                            <td>@(player.HeroDamage?.ToString() ?? "—")</td><td>@(player.TowerDamage?.ToString() ?? "—")</td><td>@(player.HeroHealing?.ToString() ?? "—")</td>
+                            <td>@(player.Kills?.ToString() ?? "-")</td><td>@(player.Deaths?.ToString() ?? "-")</td><td>@(player.Assists?.ToString() ?? "-")</td>
+                            <td>@(player.GoldPerMin?.ToString() ?? "-")</td><td>@(player.XpPerMin?.ToString() ?? "-")</td>
+                            <td>@(player.LastHits?.ToString() ?? "-")</td><td>@(player.Denies?.ToString() ?? "-")</td>
+                            <td>@(player.HeroDamage?.ToString() ?? "-")</td><td>@(player.TowerDamage?.ToString() ?? "-")</td><td>@(player.HeroHealing?.ToString() ?? "-")</td>
                             @if (player.Build is { } build)
                             {
                                 <partial name="_PlayerBuild" model="build" />
@@ -89,12 +91,9 @@ else if (Model is not null)
         </div>
         </section>
     }
-    <p class="text-muted">GPM: złoto na minutę. XPM: doświadczenie na minutę. „—” oznacza dane niedostępne w OpenDota, a „∅” pusty slot. Historia zakupów i rozwoju zależy od danych udostępnionych dla meczu. Numer przy umiejętności oznacza poziom.</p>
-    <a href="https://www.opendota.com/matches/@Model.MatchId" target="_blank" rel="noopener noreferrer">Otwórz mecz w OpenDota ↗</a>
+    <p class="text-muted">GPM to złoto na minutę, XPM to doświadczenie na minutę. „-” oznacza brak danych, „∅” pusty slot.</p>
+    <a href="https://www.opendota.com/matches/@Model.MatchId" target="_blank" rel="noopener noreferrer">Mecz w OpenDota</a>
 }
-
-
-
 
 @section Scripts {
     <script src="~/js/match-details.js" asp-append-version="true"></script>

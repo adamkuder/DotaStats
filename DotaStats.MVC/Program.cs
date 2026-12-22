@@ -1,22 +1,34 @@
-using DotaStats.Application.Extentions;
+using DotaStats.Application.Extensions;
 using DotaStats.Infrastructure.Extensions;
 using DotaStats.Infrastructure.Seeders;
+using DotaStats.MVC;
+using DotaStats.MVC.Filters;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<DotaStats.MVC.Filters.DataRefreshFilter>();
-builder.Services.AddControllersWithViews(options => options.Filters.AddService<DotaStats.MVC.Filters.DataRefreshFilter>());
+builder.Services.AddScoped<DataRefreshFilter>();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    options.Filters.Add(new RequestSizeLimitAttribute(16 * 1024));
+    options.Filters.Add(new ResponseCacheAttribute { NoStore = true, Location = ResponseCacheLocation.None });
+});
 
+builder.Services.AddRequestProtection(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+if (app.Environment.IsDevelopment())
 {
+    await using var scope = app.Services.CreateAsyncScope();
     var seeder = scope.ServiceProvider.GetRequiredService<DotaStatsSeeder>();
     await seeder.Seed();
 }
+
+app.UseSecurityHeaders();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -26,15 +38,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();
+
+public partial class Program;

@@ -1,15 +1,10 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
+using DotaStats.Domain.Entities;
 
-namespace DotaStats.Domain.Interfaces
+namespace DotaStats.Domain.Interfaces;
+
+public interface IPlayerRepository
 {
-    public interface IPlayerRepository
-    {
-        Task<DotaStats.Domain.Entities.Player?> GetBySteamId(string steamId);
-        Task<DotaStats.Domain.Entities.Player> SaveImportedProfile(DotaStats.Domain.Entities.Player player);
-        Task Create(DotaStats.Domain.Entities.Player player);
-    }
+    Task<Player?> GetBySteamId(string steamId, CancellationToken cancellationToken = default);
+    Task<Player> SaveImportedProfile(Player player, CancellationToken cancellationToken = default);
+    Task<bool> TryCreate(Player player, CancellationToken cancellationToken = default);
 }
-
-

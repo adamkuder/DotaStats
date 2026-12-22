@@ -1,12 +1,16 @@
 using DotaStats.Application.Match;
 using DotaStats.Application.Player;
+using DotaStats.MVC.Filters;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DotaStats.MVC.Controllers;
 
+[EnableRateLimiting(RequestProtection.DataPolicy)]
 public class MatchesController(MatchDetailsService service) : Controller
 {
-    [HttpGet]
+    [AcceptVerbs("GET", "POST")]
+    [ServiceFilter<DataRefreshFilter>]
     public async Task<IActionResult> Details(long id, string? steamId, CancellationToken cancellationToken,
         bool fromProfile = false)
     {

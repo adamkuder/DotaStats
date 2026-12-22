@@ -8,10 +8,9 @@
 <a asp-action="RecentMatches" asp-route-steamId="@Model.SteamId64" class="btn btn-outline-primary mb-3">Ostatnie 20 meczów</a>
 <h1>@(Model.PersonaName ?? "Gracz bez nazwy")</h1>
 
-@if (Uri.TryCreate(Model.AvatarUrl, UriKind.Absolute, out var avatarUri)
-    && (avatarUri.Scheme == Uri.UriSchemeHttps || avatarUri.Scheme == Uri.UriSchemeHttp))
+@if (DotaStats.Application.Player.SteamAvatar.GetUrl(Model.AvatarUrl) is string avatar)
 {
-    <img src="@Model.AvatarUrl" alt="Awatar gracza" width="96" height="96" class="rounded mb-3" />
+    <img src="@avatar" alt="Awatar gracza" width="96" height="96" class="rounded mb-3" />
 }
 
 <dl class="row">
@@ -19,21 +18,18 @@
     <dd class="col-sm-9">@Model.AccountId</dd>
     <dt class="col-sm-3">SteamID64</dt>
     <dd class="col-sm-9">@(Model.SteamId64 ?? "Brak danych")</dd>
-    <dt class="col-sm-3">Ranga (RankTier)</dt>
+    <dt class="col-sm-3">Ranga</dt>
     <dd class="col-sm-9">@(Model.RankTier?.ToString() ?? "Brak danych")</dd>
     <dt class="col-sm-3">Pobrano profil</dt>
-    <dd class="col-sm-9">@(Model.ProfileFetchedAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
+    <dd class="col-sm-9">@(Model.ProfileFetchedAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
 </dl>
 
 <div id="match-statistics" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-    <h2 class="mb-0">Statystyki meczów — OpenDota</h2>
+    <h2 class="mb-0">Bilans meczów</h2>
     <form id="refresh-statistics-form" asp-controller="Players" asp-action="Details"
-          asp-fragment="match-statistics" method="get">
-        <input type="hidden" name="steamId" value="@Model.SteamId64" />
-        <input type="hidden" name="refresh" value="true" />
+          asp-route-steamId="@Model.SteamId64" asp-fragment="match-statistics" method="post">
         <button id="refresh-statistics-button" type="submit" class="btn btn-outline-primary">
-            <span aria-hidden="true">🔄</span>
-            <span id="refresh-statistics-label" role="status" aria-live="polite">Odśwież statystyki</span>
+            <span id="refresh-statistics-label" role="status" aria-live="polite">Odśwież profil i bilans</span>
         </button>
     </form>
 </div>
@@ -47,44 +43,47 @@
         <dt class="col-sm-3">Przegrane</dt>
         <dd class="col-sm-9">@summary.Losses</dd>
     </dl>
-    <p class="text-muted">Statystyki według danych i domyślnych filtrów OpenDota. Nie wymagają pobrania historii meczów do lokalnej bazy.</p>
 }
 else
 {
     <p class="text-warning" role="status">@(Model.MatchSummaryError ?? "Liczba meczów jest niedostępna.")</p>
 }
 
-<h2>Synchronizacja profilu</h2>
 @if (Model.SyncState is { } sync)
 {
-    <dl class="row">
-        <dt class="col-sm-3">Status</dt>
-        <dd class="col-sm-9">@sync.Status</dd>
-        <dt class="col-sm-3">Ostatnia próba</dt>
-        <dd class="col-sm-9">@(sync.LastAttemptAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
-        <dt class="col-sm-3">Ostatnia udana synchronizacja</dt>
-        <dd class="col-sm-9">@(sync.LastSuccessfulSyncAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
-        <dt class="col-sm-3">Następna synchronizacja</dt>
-        <dd class="col-sm-9">@(sync.NextSyncAt?.ToString("yyyy-MM-dd HH:mm zzz") ?? "Brak danych")</dd>
-        <dt class="col-sm-3">Offset historii</dt>
-        <dd class="col-sm-9">@(sync.BackfillOffset?.ToString() ?? "Brak danych")</dd>
-        <dt class="col-sm-3">Ostatni błąd</dt>
-        <dd class="col-sm-9">@(sync.LastError ?? "Brak")</dd>
-    </dl>
-}
-else
-{
-    <p class="text-muted">Brak danych synchronizacji.</p>
+    var status = sync.Status switch
+    {
+        "ProfileSynced" or "Synced" => "Zsynchronizowano",
+        "Pending" => "Oczekuje",
+        _ => sync.Status
+    };
+    <details class="sync-details">
+        <summary>Synchronizacja profilu</summary>
+        <dl class="row">
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">@status</dd>
+            <dt class="col-sm-3">Ostatnia próba</dt>
+            <dd class="col-sm-9">@(sync.LastAttemptAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
+            <dt class="col-sm-3">Ostatnia aktualizacja</dt>
+            <dd class="col-sm-9">@(sync.LastSuccessfulSyncAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
+            <dt class="col-sm-3">Następna synchronizacja</dt>
+            <dd class="col-sm-9">@(sync.NextSyncAt?.ToString("yyyy-MM-dd HH:mm") ?? "Brak danych")</dd>
+            @if (sync.BackfillOffset.HasValue)
+            {
+                <dt class="col-sm-3">Pozycja w historii meczów</dt>
+                <dd class="col-sm-9">@sync.BackfillOffset</dd>
+            }
+            <dt class="col-sm-3">Ostatni błąd</dt>
+            <dd class="col-sm-9">@(string.IsNullOrEmpty(sync.LastError) ? "Brak" : "Ostatnia synchronizacja nie powiodła się.")</dd>
+        </dl>
+    </details>
 }
 
 <div id="local-matches" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <h2 class="mb-0">Mecze zapisane lokalnie <span class="badge bg-secondary">@Model.MatchPlayers.Count</span></h2>
     <form asp-action="RefreshMatches" method="post">
         <input type="hidden" name="steamId" value="@Model.SteamId64" />
-        <button type="submit" class="btn btn-outline-primary">
-            <span aria-hidden="true">🔄</span>
-            Odśwież mecze
-        </button>
+        <button type="submit" class="btn btn-outline-primary">Pobierz ostatnie 20 meczów</button>
     </form>
 </div>
 @if (TempData[$"MatchRefreshError:{Model.SteamId64}"] is string matchRefreshError)
@@ -97,7 +96,7 @@ else if (TempData[$"MatchRefreshStatus:{Model.SteamId64}"] is string matchRefres
 }
 @if (Model.MatchPlayers.Count == 0)
 {
-    <p class="text-muted">Brak zapisanych meczów gracza. Użyj przycisku „Odśwież mecze”, aby pobrać ostatnie mecze z OpenDota.</p>
+    <p class="text-muted">Brak zapisanych meczów.</p>
 }
 else
 {
@@ -127,21 +126,21 @@ else
                         <td>
                             <a asp-controller="Matches" asp-action="Details" asp-route-id="@match.MatchId"
                                asp-route-steamId="@Model.SteamId64" asp-route-fromProfile="true">
-                                @match.MatchId — szczegóły
+                                @match.MatchId
                             </a>
                         </td>
                         <td>@match.PlayerSlot</td>
                         <td>@match.Hero.LocalizedName</td>
-                        <td>@(match.Kills?.ToString() ?? "—")</td>
-                        <td>@(match.Deaths?.ToString() ?? "—")</td>
-                        <td>@(match.Assists?.ToString() ?? "—")</td>
-                        <td>@(match.GoldPerMin?.ToString() ?? "—")</td>
-                        <td>@(match.XpPerMin?.ToString() ?? "—")</td>
-                        <td>@(match.LastHits?.ToString() ?? "—")</td>
-                        <td>@(match.Denies?.ToString() ?? "—")</td>
-                        <td>@(match.HeroDamage?.ToString() ?? "—")</td>
-                        <td>@(match.TowerDamage?.ToString() ?? "—")</td>
-                        <td>@(match.HeroHealing?.ToString() ?? "—")</td>
+                        <td>@(match.Kills?.ToString() ?? "-")</td>
+                        <td>@(match.Deaths?.ToString() ?? "-")</td>
+                        <td>@(match.Assists?.ToString() ?? "-")</td>
+                        <td>@(match.GoldPerMin?.ToString() ?? "-")</td>
+                        <td>@(match.XpPerMin?.ToString() ?? "-")</td>
+                        <td>@(match.LastHits?.ToString() ?? "-")</td>
+                        <td>@(match.Denies?.ToString() ?? "-")</td>
+                        <td>@(match.HeroDamage?.ToString() ?? "-")</td>
+                        <td>@(match.TowerDamage?.ToString() ?? "-")</td>
+                        <td>@(match.HeroHealing?.ToString() ?? "-")</td>
                     </tr>
                 }
             </tbody>
@@ -149,33 +148,6 @@ else
     </div>
 }
 
-
 @section Scripts {
-    <script>
-        (() => {
-            const form = document.getElementById('refresh-statistics-form');
-            const button = document.getElementById('refresh-statistics-button');
-            const label = document.getElementById('refresh-statistics-label');
-
-            form.addEventListener('submit', (event) => {
-                if (button.disabled) {
-                    event.preventDefault();
-                    return;
-                }
-
-                button.disabled = true;
-                form.setAttribute('aria-busy', 'true');
-                label.textContent = 'Odświeżanie…';
-            });
-
-            window.addEventListener('pageshow', () => {
-                button.disabled = false;
-                form.removeAttribute('aria-busy');
-                label.textContent = 'Odśwież statystyki';
-            });
-        })();
-    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 }
-
-
-

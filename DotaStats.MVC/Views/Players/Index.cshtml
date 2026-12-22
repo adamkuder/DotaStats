@@ -1,20 +1,19 @@
+@inject IWebHostEnvironment Environment
 @{ ViewData["Title"] = "Wyszukaj gracza"; }
-<p class="eyebrow">Gracze / Wyszukiwanie</p>
-<h1>Twoja droga do zwycięstwa.</h1>
-<p class="text-muted">Znajdź profil gracza i poznaj jego wyniki na polu bitwy.</p>
-<section class="search-panel" aria-labelledby="search-title">
-    <h2 id="search-title">Wyszukaj gracza</h2>
-    <p class="text-muted mb-4">Podaj SteamID64. Jeśli profilu nie ma jeszcze w bazie, pobierzemy go z OpenDota.</p>
-    <form asp-controller="Players" asp-action="Index" method="get">
-        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-        <div class="mb-4">
-            <label for="steamId" class="form-label">SteamID64</label>
-            <input id="steamId" name="steamId" type="text" inputmode="numeric" class="form-control" value="@ViewData["SteamId"]" placeholder="np. 76561198048632981" maxlength="17" pattern="[0-9]{17}" required aria-describedby="steamIdHelp" />
-            <div id="steamIdHelp" class="form-text">17-cyfrowy identyfikator konta Steam.</div>
-        </div>
-        <div class="hero-actions">
-            <button type="submit" class="btn btn-primary">Pokaż gracza <span aria-hidden="true">→</span></button>
-            <a asp-action="Create" class="btn btn-outline-secondary">Dodaj gracza</a>
-        </div>
-    </form>
-</section>
+
+<h1>@ViewData["Title"]</h1>
+<form asp-controller="Players" asp-action="Index" method="get" class="search-panel">
+    <label for="steamId" class="form-label">SteamID64 (17 cyfr)</label>
+    <input id="steamId" name="steamId" type="text" inputmode="numeric" class="form-control"
+           value="@ViewData["SteamId"]" placeholder="np. 76561198048632981" maxlength="17"
+           pattern="[0-9]{17}" required aria-describedby="steamIdError" />
+    @Html.ValidationMessage("steamId", null, new { id = "steamIdError", @class = "text-danger", role = "alert" })
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Pokaż profil</button>
+        <button type="submit" asp-action="RecentMatches" class="btn btn-outline-secondary">Ostatnie 20 meczów</button>
+    </div>
+    @if (Environment.IsDevelopment())
+    {
+        <a asp-action="Create" class="d-inline-block mt-3">Dodaj gracza testowego</a>
+    }
+</form>

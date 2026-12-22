@@ -9,14 +9,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101519" />
     <title>@ViewData["Title"] · DotaStats</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip-link" href="#main-content">Przejdź do treści</a>
     <header class="site-header">
-        <nav class="navbar navbar-expand-sm" aria-label="Nawigacja główna">
+        <nav class="navbar navbar-expand-md" aria-label="Nawigacja główna">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark" aria-hidden="true">D</span> DotaStats</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation" aria-controls="main-navigation" aria-expanded="false" aria-label="Rozwiń nawigację">
@@ -24,7 +23,7 @@
                 </button>
                 <div class="collapse navbar-collapse" id="main-navigation">
                     <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">Przegląd</a></li>
+                        <li class="nav-item"><a class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")" aria-current="@(controller == "Home" && action == "Index" ? "page" : null)" asp-controller="Home" asp-action="Index">Start</a></li>
                         <li class="nav-item"><a class="nav-link @(controller == "Players" ? "active" : "")" aria-current="@(controller == "Players" ? "page" : null)" asp-controller="Players" asp-action="Index">Gracze</a></li>
                         <li class="nav-item"><a class="nav-link @(controller == "Heroes" ? "active" : "")" aria-current="@(controller == "Heroes" ? "page" : null)" asp-controller="Heroes" asp-action="Index">Bohaterowie</a></li>
                         <li class="nav-item"><a class="nav-link @(controller == "Home" && action == "About" ? "active" : "")" aria-current="@(controller == "Home" && action == "About" ? "page" : null)" asp-controller="Home" asp-action="About">O projekcie</a></li>
@@ -39,12 +38,10 @@
     <footer class="site-footer">
         <div class="container footer-content">
             <span>&copy; @DateTime.Now.Year DotaStats <span class="mx-2">/</span> Dane z OpenDota</span>
-            <span>Nieoficjalny projekt fanowski <span class="mx-2">·</span> <a asp-controller="Home" asp-action="Privacy">Prywatność</a></span>
+            <a asp-controller="Home" asp-action="Privacy">Prywatność</a>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

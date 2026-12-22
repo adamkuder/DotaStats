@@ -159,7 +159,7 @@ public partial class DotaDataStore(DotaStatsDbContext db)
         await EnsurePlayer(id, ct);
         foreach (var dto in rows)
         {
-            if (dto.PlayerSlot is not (>= 0 and <= 255)) throw new MatchDataException("Brak poprawnego miejsca gracza w meczu — nie zapisano niepełnej historii.");
+            if (dto.PlayerSlot is not (>= 0 and <= 255)) throw new MatchDataException("Brak poprawnego miejsca gracza w meczu. Nie zapisano niepełnej historii.");
             await EnsureHero(dto.HeroId, ct);
             var match = await db.Matches.FindAsync([dto.MatchId], ct);
             if (match is null) { match = new Entities.Match { MatchId = dto.MatchId, DataStatus = "Recent" }; db.Matches.Add(match); }
@@ -176,7 +176,7 @@ public partial class DotaDataStore(DotaStatsDbContext db)
     public Task SaveMatch(MatchDetailsDto dto, CancellationToken ct) => Write($"match:{dto.MatchId}", [], async () =>
     {
         if (dto.Players.Any(p => p.PlayerSlot is not (>= 0 and <= 255)) || dto.Players.Select(p => p.PlayerSlot).Distinct().Count() != dto.Players.Count)
-            throw new MatchDataException("Niepoprawne miejsca uczestników meczu — nie nadpisano danych.");
+            throw new MatchDataException("Niepoprawne miejsca uczestników meczu. Nie nadpisano danych.");
         var match = await db.Matches.Include(m => m.MatchPlayers).SingleOrDefaultAsync(m => m.MatchId == dto.MatchId, ct);
         if (match is null) { match = new Entities.Match { MatchId = dto.MatchId, DataStatus = "Details" }; db.Matches.Add(match); }
         match.StartedAt = dto.StartedAt; match.DurationSeconds = dto.DurationSeconds; match.RadiantWin = dto.RadiantWin;

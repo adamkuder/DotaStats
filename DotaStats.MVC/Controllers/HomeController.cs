@@ -1,28 +1,30 @@
 using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
 using DotaStats.MVC.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DotaStats.MVC.Controllers;
 
 public class HomeController : Controller
 {
+    [HttpGet]
     public IActionResult Index()
     {
         return View();
     }
 
+    [HttpGet]
     public IActionResult Privacy()
     {
         return View();
     }
 
+    [HttpGet]
     public IActionResult About()
     {
         var model = new About
         {
-            Title = "About DotaStats",
-            Description = "DotaStats is a web application that provides statistics and insights about Dota 2 matches and players.",
-            Tags = new List<string> { "Dota 2", "Statistics", "Gaming", "Web Application" }
+            Title = "O DotaStats",
+            Description = "DotaStats wyświetla statystyki Dota 2 z OpenDota. Przycisk odświeżania pobiera najnowsze dane."
         };
         return View(model);
     }

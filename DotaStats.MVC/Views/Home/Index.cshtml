@@ -1,34 +1,13 @@
-@{ ViewData["Title"] = "Przegląd"; }
-<section class="hero-panel" aria-labelledby="overview-title">
-    <p class="eyebrow">Dota 2 · Statystyki graczy i bohaterów</p>
-    <h1 id="overview-title">Każdy mecz to historia.<br /><span>Poznaj swoją.</span></h1>
-    <p class="hero-description">Sprawdź swoje wyniki, wróć do ostatnich starć i odkryj bohaterów, z którymi najlepiej odnajdujesz się na polu bitwy.</p>
-    <div class="hero-actions">
-        <a class="btn btn-primary" asp-controller="Players" asp-action="Index">Wyszukaj gracza <span aria-hidden="true">↗</span></a>
-        <a class="btn btn-outline-secondary" asp-controller="Heroes" asp-action="Index">Przeglądaj bohaterów</a>
-    </div>
-</section>
-<div class="section-heading">
-    <h2>Twoja gra. Bliżej szczegółów.</h2>
-    <span class="text-muted small">Profile, bohaterowie i ostatnie mecze</span>
-</div>
-<div class="row g-3">
-    <div class="col-md-4"><article class="feature-card">
-        <span class="feature-number" aria-hidden="true">01 / GRACZE</span>
-        <h3>Sprawdź swoją formę</h3>
-        <p>Profil, ranga oraz bilans zwycięstw i porażek. Wszystko zaczyna się od Twojego SteamID64.</p>
-        <a asp-controller="Players" asp-action="Index">Znajdź profil <span aria-hidden="true">→</span></a>
-    </article></div>
-    <div class="col-md-4"><article class="feature-card">
-        <span class="feature-number" aria-hidden="true">02 / BOHATEROWIE</span>
-        <h3>Poznaj swój wybór</h3>
-        <p>Przeglądaj role, atrybuty i podstawowe parametry bohaterów przed kolejnym wejściem do gry.</p>
-        <a asp-controller="Heroes" asp-action="Index">Otwórz katalog <span aria-hidden="true">→</span></a>
-    </article></div>
-    <div class="col-md-4"><article class="feature-card">
-        <span class="feature-number" aria-hidden="true">03 / MECZE</span>
-        <h3>Wróć do ostatnich starć</h3>
-        <p>Wyszukaj profil, aby zobaczyć ostatnie 20 meczów, wyniki i statystyki K / D / A.</p>
-        <a asp-controller="Players" asp-action="Index">Wybierz gracza <span aria-hidden="true">→</span></a>
-    </article></div>
-</div>
+@{ ViewData["Title"] = "Statystyki Dota 2"; }
+
+<h1>@ViewData["Title"]</h1>
+<nav class="overview" aria-label="Statystyki Dota 2">
+    <a class="overview-link" asp-controller="Players" asp-action="Index">
+        <strong>Profil i mecze gracza</strong>
+        <span>Ranga, bilans i ostatnie 20 meczów po podaniu SteamID64.</span>
+    </a>
+    <a class="overview-link" asp-controller="Heroes" asp-action="Index">
+        <strong>Katalog bohaterów</strong>
+        <span>Role, atrybuty i parametry ataku każdego bohatera.</span>
+    </a>
+</nav>

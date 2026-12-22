@@ -9,9 +9,9 @@
     }
     private static string TimeLabel(int? seconds)
     {
-        if (seconds is null) return "—";
+        if (seconds is null) return "-";
         var value = Math.Abs((long)seconds.Value);
-        return $"{(seconds < 0 ? "−" : "")}{value / 60}:{value % 60:00}";
+        return $"{(seconds < 0 ? "-" : "")}{value / 60}:{value % 60:00}";
     }
 }
 <td class="match-build-cell match-equipment-cell">
@@ -29,7 +29,7 @@
                         var label = item.ItemId is null ? "Brak danych" : item.ItemId == 0 ? "Pusty slot" : item.Name ?? $"Przedmiot #{item.ItemId}";
                         <span class="build-item" title="@item.Slot: @label">
                             @if (item.ImageUrl is { } image) { <img src="@image" alt="@label" loading="lazy" width="40" height="30" /> }
-                            else { <span>@(item.ItemId is > 0 ? $"#{item.ItemId}" : item.ItemId == 0 ? "∅" : "—")</span> }
+                            else { <span>@(item.ItemId is > 0 ? $"#{item.ItemId}" : item.ItemId == 0 ? "∅" : "-")</span> }
                         </span>
                     }
                 </div>
@@ -37,10 +37,10 @@
         }
         </div>
         <details class="build-history">
-            <summary>Historia zakupów @(Model.HasPurchaseHistory ? $"({Model.Purchases.Count})" : "— brak danych")</summary>
+            <summary>Historia zakupów @(Model.HasPurchaseHistory ? $"({Model.Purchases.Count})" : "(brak danych)")</summary>
             @if (Model.HasPurchaseHistory)
             {
-                @if (Model.Purchases.Count == 0) { <p>Brak zakupów w udostępnionej historii.</p> }
+                @if (Model.Purchases.Count == 0) { <p>Brak zakupów.</p> }
                 <ol>
                     @foreach (var purchase in Model.Purchases)
                     {
@@ -52,14 +52,14 @@
             }
         </details>
         <details class="build-history">
-            <summary>Historia neutralnych @(Model.HasNeutralHistory ? $"({Model.NeutralHistory.Count})" : "— brak danych")</summary>
+            <summary>Przedmioty neutralne @(Model.HasNeutralHistory ? $"({Model.NeutralHistory.Count})" : "(brak danych)")</summary>
             @if (Model.HasNeutralHistory)
             {
-                @if (Model.NeutralHistory.Count == 0) { <p>Brak wpisów w udostępnionej historii.</p> }
+                @if (Model.NeutralHistory.Count == 0) { <p>Brak wpisów.</p> }
                 <ol>
                     @foreach (var entry in Model.NeutralHistory)
                     {
-                        <li><time>@TimeLabel(entry.TimeSeconds)</time> @(entry.ItemName ?? entry.ItemKey ?? "—") · @(entry.EnhancementName ?? entry.EnhancementKey ?? "—")</li>
+                        <li><time>@TimeLabel(entry.TimeSeconds)</time> @(entry.ItemName ?? entry.ItemKey ?? "-") · @(entry.EnhancementName ?? entry.EnhancementKey ?? "-")</li>
                     }
                 </ol>
             }
@@ -70,11 +70,10 @@
     @if (Model is null) { <span class="text-muted">Brak danych</span> }
     else
     {
-        <div class="mb-2">Poziom <strong>@(Model.Level?.ToString() ?? "—")</strong> · Wariant <strong>@(Model.HeroVariant?.ToString() ?? "—")</strong></div>
-        <span class="build-label" title="Rozwój">Rozwój według poziomu</span>
+        <div class="mb-2">Poziom <strong>@(Model.Level?.ToString() ?? "-")</strong> · Wariant <strong>@(Model.HeroVariant?.ToString() ?? "-")</strong></div>
+        <span class="build-label">Umiejętności według poziomu</span>
         @if (!Model.HasAbilityUpgrades) { <span class="text-muted">Brak danych</span> }
-        else if (Model.AbilityUpgrades.Count == 0) { <span class="text-muted">Brak ulepszeń w udostępnionej historii.</span> 
-        }
+        else if (Model.AbilityUpgrades.Count == 0) { <span class="text-muted">Brak ulepszeń.</span> }
         else
         {
             int iterationAbility = 1;

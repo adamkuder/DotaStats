@@ -11,7 +11,7 @@ public class MatchDetailsDto
     public int? RadiantScore { get; set; }
     public int? DireScore { get; set; }
     public IReadOnlyList<MatchParticipantDto> Players { get; set; } = [];
-    public string DurationLabel => DurationSeconds is int seconds ? $"{seconds / 60}:{seconds % 60:00}" : "—";
+    public string DurationLabel => DurationSeconds is int seconds ? $"{seconds / 60}:{seconds % 60:00}" : "-";
 }
 
 public class MatchParticipantDto

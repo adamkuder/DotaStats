@@ -9,10 +9,13 @@ namespace DotaStats.Infrastructure.OpenDota;
 
 public class OpenDotaHeroClient(HttpClient httpClient) : IHeroDataSource
 {
+    private const int MaxHeroes = 1024;
+
     public async Task<IReadOnlyList<HeroOverviewDto>> GetHeroes(CancellationToken cancellationToken = default)
     {
         var data = await Get<HeroResponse[]>("heroStats", cancellationToken);
-        if (data.Length == 0 || data.Any(hero => hero.Id <= 0 || string.IsNullOrWhiteSpace(hero.LocalizedName))
+        if (data.Length is 0 or > MaxHeroes
+            || data.Any(hero => hero is null || hero.Id <= 0 || string.IsNullOrWhiteSpace(hero.LocalizedName))
             || data.Select(hero => hero.Id).Distinct().Count() != data.Length)
             throw new HeroDataException("OpenDota zwróciło niepoprawny katalog bohaterów.");
 
@@ -33,8 +36,10 @@ public class OpenDotaHeroClient(HttpClient httpClient) : IHeroDataSource
     public async Task<IReadOnlyList<PlayerHeroStatsDto>> GetPlayerHeroes(long accountId, CancellationToken cancellationToken = default)
     {
         var data = await Get<PlayerHeroResponse[]>($"players/{accountId}/heroes", cancellationToken);
-        if (data.Any(stat => stat.HeroId <= 0 || stat.Games is null or < 0 || stat.Win is null or < 0
-            || stat.Win > stat.Games || stat.LastPlayed < 0 || stat.LastPlayed > 253402300799))
+        if (data.Length > MaxHeroes
+            || data.Any(stat => stat is null || stat.HeroId <= 0 || stat.Games is null or < 0 || stat.Win is null or < 0
+                || stat.Win > stat.Games || stat.LastPlayed < 0 || stat.LastPlayed > 253402300799)
+            || data.Select(stat => stat.HeroId).Distinct().Count() != data.Length)
             throw new HeroDataException("OpenDota zwróciło niepoprawne statystyki bohaterów.");
         return data.Select(stat => new PlayerHeroStatsDto
         {

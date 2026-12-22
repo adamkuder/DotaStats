@@ -1,117 +1,54 @@
-﻿using DotaStats.Domain.Entities;
+using DotaStats.Application.Player;
+using DotaStats.Domain.Entities;
 using DotaStats.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
-namespace DotaStats.Infrastructure.Seeders
+namespace DotaStats.Infrastructure.Seeders;
+
+public class DotaStatsSeeder(DotaStatsDbContext db)
 {
-    public class DotaStatsSeeder
+    public async Task Seed(CancellationToken cancellationToken = default)
     {
-        private readonly DotaStatsDbContext _dbContext;
+        if (!await db.Database.CanConnectAsync(cancellationToken)
+            || await db.Players.AnyAsync(cancellationToken)
+            || await db.Heroes.AnyAsync(cancellationToken)
+            || await db.Matches.AnyAsync(cancellationToken))
+            return;
 
-        public DotaStatsSeeder(DotaStatsDbContext DbContext)
-        {
-            _dbContext = DbContext;
-        }
+        const long firstAccount = 123456789;
+        const long secondAccount = 987654321;
 
-        public async Task Seed()
-        {
-            if(await _dbContext.Database.CanConnectAsync())
+        db.Heroes.AddRange(
+            new Hero { HeroId = 1, InternalName = "npc_dota_hero_antimage", LocalizedName = "Anti-Mage" },
+            new Hero { HeroId = 2, InternalName = "npc_dota_hero_axe", LocalizedName = "Axe" });
+
+        db.Players.AddRange(
+            new Player
             {
+                AccountId = firstAccount,
+                PersonaName = "Player1",
+                SteamId64 = SteamId.FromAccountId(firstAccount),
+                SyncState = new PlayerSyncState { Status = "Synced", LastSuccessfulSyncAt = DateTimeOffset.UtcNow }
+            },
+            new Player
+            {
+                AccountId = secondAccount,
+                PersonaName = "Player2",
+                SteamId64 = SteamId.FromAccountId(secondAccount),
+                SyncState = new PlayerSyncState { Status = "Pending" }
+            });
 
+        db.Matches.Add(new Match
+        {
+            MatchId = 1,
+            DataStatus = "Completed",
+            MatchPlayers =
+            [
+                new MatchPlayer { AccountId = firstAccount, PlayerSlot = 0, HeroId = 1 },
+                new MatchPlayer { AccountId = secondAccount, PlayerSlot = 1, HeroId = 2 }
+            ]
+        });
 
-                if (!_dbContext.Heroes.Any())
-                {
-                    var heroes = new List<Hero>
-                    {
-                        new Hero
-                        {
-                            HeroId = 1,
-                            InternalName = "npc_dota_hero_antimage",
-                            LocalizedName = "Anti-Mage"
-                        },
-                        new Hero
-                        {
-                            HeroId = 2,
-                            InternalName = "npc_dota_hero_axe",
-                            LocalizedName = "Axe"
-                        }
-                    };
-                    await _dbContext.Heroes.AddRangeAsync(heroes);
-                    await _dbContext.SaveChangesAsync();
-                }
-
-
-                if (!_dbContext.Players.Any())
-                {
-                    var players = new List<Player>
-                    {
-                        new Player
-                        {
-                            AccountId = 123456789,
-                            PersonaName = "Player1",
-                            SteamId64 = "76561198000000001"
-                        },
-                        new Player
-                        {
-                            AccountId = 987654321,
-                            PersonaName = "Player2",
-                            SteamId64 = "76561198000000002"
-                        }
-                    };
-                    await _dbContext.Players.AddRangeAsync(players);
-                    await _dbContext.SaveChangesAsync();
-                }
-                if (!_dbContext.Matches.Any()) 
-                {
-                    var matches = new List<Match>
-                    {
-                        new Match
-                        {
-                            MatchId = 1,
-                            DataStatus = "Completed",
-                            MatchPlayers = new List<MatchPlayer>
-                            {
-                                new MatchPlayer
-                                {
-                                    AccountId = 123456789,
-                                    PlayerSlot = 0,
-                                    HeroId = 1
-                                },
-                                new MatchPlayer
-                                {
-                                    AccountId = 987654321,
-                                    PlayerSlot = 1,
-                                    HeroId = 2
-                                }
-                            }
-                        }
-                    };
-                    await _dbContext.Matches.AddRangeAsync(matches);
-                    await _dbContext.SaveChangesAsync();
-                }
-
-                if(!_dbContext.PlayerSyncStates.Any())
-                {
-                    var syncStates = new List<PlayerSyncState>
-                    {
-                        new PlayerSyncState
-                        {
-                            AccountId = 123456789,
-                            Status = "Synced",
-                            LastSuccessfulSyncAt = DateTimeOffset.UtcNow
-                        },
-                        new PlayerSyncState
-                        {
-                            AccountId = 987654321,
-                            Status = "Pending"
-                        }
-                    };
-                    await _dbContext.PlayerSyncStates.AddRangeAsync(syncStates);
-                    await _dbContext.SaveChangesAsync();
-                }
-            }
-        }
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

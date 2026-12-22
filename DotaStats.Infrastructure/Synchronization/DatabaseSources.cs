@@ -64,13 +64,15 @@ public class DatabaseMatchDetailsSource(DotaDataStore store, OpenDotaMatchDetail
 public class DatabasePlayerSource(DotaDataStore store, OpenDotaClient api, DataRefreshContext refresh) : IPlayerProfileSource
 {
     // Profile persistence is handled by PlayerService and PlayerRepository.
-    public Task<PlayerDto?> GetProfile(long accountId, string steamId) => api.GetProfile(accountId, steamId);
-    public async Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId)
+    public Task<PlayerDto?> GetProfile(long accountId, string steamId, CancellationToken cancellationToken = default)
+        => api.GetProfile(accountId, steamId, cancellationToken);
+
+    public async Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId, CancellationToken cancellationToken = default)
     {
-        if (!refresh.ForceRefresh && await store.ReadSummary(accountId, default) is { } saved)
+        if (!refresh.ForceRefresh && await store.ReadSummary(accountId, cancellationToken) is { } saved)
             return saved;
-        var result = await api.GetMatchSummary(accountId);
-        await store.SaveSummary(accountId, result, default);
+        var result = await api.GetMatchSummary(accountId, cancellationToken);
+        await store.SaveSummary(accountId, result, cancellationToken);
         return result;
     }
 }

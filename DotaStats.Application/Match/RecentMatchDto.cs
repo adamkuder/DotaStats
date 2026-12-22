@@ -17,5 +17,5 @@ public class RecentMatchDto
     public bool? Won => RadiantWin.HasValue && PlayerSlot is >= 0 and <= 255
         ? (PlayerSlot < 128) == RadiantWin.Value : null;
     public string DurationLabel => DurationSeconds is int seconds
-        ? $"{seconds / 60}:{seconds % 60:00}" : "—";
+        ? $"{seconds / 60}:{seconds % 60:00}" : "-";
 }

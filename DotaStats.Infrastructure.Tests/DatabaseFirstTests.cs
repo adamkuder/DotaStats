@@ -106,6 +106,47 @@ public class DatabaseFirstTests
     }
 
     [Fact]
+    public async Task IncompleteMatchResponseDoesNotReplaceSavedParticipants()
+    {
+        using var fixture = new Fixture();
+        using (var scope = fixture.Scope())
+            await scope.MatchSource.GetMatchDetails(100);
+
+        fixture.Api.ResponseOverride = """{"match_id":100,"players":[]}""";
+        using (var refresh = fixture.Scope(true))
+            await Assert.ThrowsAsync<MatchDataException>(() => refresh.MatchSource.GetMatchDetails(100));
+
+        using var read = fixture.Scope();
+        Assert.Equal(2, (await read.MatchSource.GetMatchDetails(100))!.Players.Count);
+    }
+
+    [Fact]
+    public async Task DuplicateHeroStatisticsAreRejectedBeforeWriting()
+    {
+        using var fixture = new Fixture();
+        fixture.Api.ResponseOverride = """
+            [{"hero_id":2,"games":1,"win":0},{"hero_id":2,"games":2,"win":1}]
+            """;
+        using var scope = fixture.Scope();
+        await Assert.ThrowsAsync<HeroDataException>(() => scope.Heroes.GetPlayerHeroes(Account));
+        Assert.Empty(await scope.Db.PlayerHeroStats.ToListAsync());
+        Assert.Empty(await scope.Db.DataSyncStates.ToListAsync());
+    }
+
+    [Fact]
+    public async Task CancelledProfileRequestDoesNotStartAnImport()
+    {
+        using var fixture = new Fixture();
+        using var scope = fixture.Scope();
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            scope.Players.GetBySteamId(Steam, cancellation.Token));
+        Assert.Equal(0, fixture.Api.Calls);
+        Assert.Empty(await scope.Db.Players.ToListAsync());
+    }
+
+    [Fact]
     public async Task InvalidWriteRollsBackAllChangesAndDoesNotMarkResourceAsFetched()
     {
         using var fixture = new Fixture();
@@ -140,28 +181,10 @@ public class DatabaseFirstTests
 
     }
 
-    [Theory]
-    [InlineData("", false)]
-    [InlineData("?refresh=false", false)]
-    [InlineData("?refresh=true", true)]
-    public void RefreshFilterOnlyBypassesDatabaseWhenExplicitlyRequested(string query, bool expected)
-    {
-        var context = new DataRefreshContext();
-        var http = new Microsoft.AspNetCore.Http.DefaultHttpContext();
-        http.Request.QueryString = new Microsoft.AspNetCore.Http.QueryString(query);
-        var action = new Microsoft.AspNetCore.Mvc.ActionContext(http,
-            new Microsoft.AspNetCore.Routing.RouteData(), new Microsoft.AspNetCore.Mvc.Abstractions.ActionDescriptor());
-        var executing = new Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext(action,
-            new List<Microsoft.AspNetCore.Mvc.Filters.IFilterMetadata>(), new Dictionary<string, object?>(), new object());
-        new DotaStats.MVC.Filters.DataRefreshFilter(context).OnActionExecuting(executing);
-        Assert.Equal(expected, context.ForceRefresh);
-        Assert.Equal("no-store", http.Response.Headers.CacheControl);
-    }
-
     private sealed class Fixture : IDisposable
     {
         private readonly SqliteConnection connection = new("Data Source=:memory:");
-        public readonly FakeApi Api = new();
+        public readonly FakeOpenDotaApi Api = new();
         public Fixture()
         {
             connection.Open();
@@ -182,7 +205,7 @@ public class DatabaseFirstTests
         public DatabaseMatchDetailsSource MatchSource { get; }
         public PlayerService Players { get; }
         private readonly HttpClient http;
-        public Scope(DotaStatsDbContext db, FakeApi api, bool force)
+        public Scope(DotaStatsDbContext db, FakeOpenDotaApi api, bool force)
         {
             Db = db; Store = new(db);
             var refresh = new DataRefreshContext { ForceRefresh = force };
@@ -202,31 +225,4 @@ public class DatabaseFirstTests
         }
         public void Dispose() { Db.Dispose(); http.Dispose(); }
     }
-
-    private sealed class FakeApi : HttpMessageHandler
-    {
-        public int Calls;
-        public int Revision = 1;
-        public bool Empty;
-        public bool Anonymous;
-        public HttpStatusCode Status = HttpStatusCode.OK;
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            Calls++;
-            var body = request.RequestUri!.AbsolutePath switch
-            {
-                "/api/heroStats" => """[{"id":1,"name":"npc_dota_hero_antimage","localized_name":"Anti-Mage","roles":["Carry"]},{"id":2,"name":"npc_dota_hero_axe","localized_name":"Axe","roles":["Initiator"]}]""",
-                "/api/players/899664845" => $$$"""{"profile":{"account_id":899664845,"steamid":"76561198859930573","personaname":"Player {{{Revision}}}"}}""",
-                "/api/players/899664845/wl" => $$$"""{"win":{{{Revision}}},"lose":3}""",
-                "/api/players/899664845/heroes" => Empty ? "[]" : $$$"""[{"hero_id":2,"games":10,"win":{{{Revision}}},"last_played":1700000000}]""",
-                "/api/players/899664845/recentMatches" => Empty ? "[]" : $$$"""[{"match_id":100,"hero_id":2,"start_time":1700000000,"duration":1200,"player_slot":0,"radiant_win":true,"kills":{{{Revision}}},"deaths":1,"assists":2}]""",
-                "/api/matches/100" => $$$"""{"match_id":100,"start_time":1700000000,"duration":1200,"radiant_win":true,"radiant_score":20,"dire_score":10,"players":[{"player_slot":0,"account_id":899664845,"hero_id":2,"kills":{{{Revision}}},"hero_damage":1234},{"player_slot":128,"account_id":{{{(Anonymous ? "null" : "123")}}},"hero_id":1,"kills":0}]}""",
-                _ => throw new Exception("Unexpected API path: " + request.RequestUri)
-            };
-            return Task.FromResult(new HttpResponseMessage(Status) { Content = new StringContent(body) });
-        }
-    }
 }
-
-
-

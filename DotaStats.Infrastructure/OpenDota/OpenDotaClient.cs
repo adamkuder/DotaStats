@@ -8,18 +8,18 @@ namespace DotaStats.Infrastructure.OpenDota;
 
 public class OpenDotaClient(HttpClient httpClient) : IPlayerProfileSource
 {
-    public async Task<PlayerDto?> GetProfile(long accountId, string steamId)
+    public async Task<PlayerDto?> GetProfile(long accountId, string steamId, CancellationToken cancellationToken = default)
     {
         try
         {
-            using var response = await httpClient.GetAsync($"players/{accountId}");
+            using var response = await httpClient.GetAsync($"players/{accountId}", cancellationToken);
             if (response.StatusCode == HttpStatusCode.NotFound)
                 return null;
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new PlayerSyncException("Osiągnięto limit zapytań OpenDota. Spróbuj ponownie później.");
             response.EnsureSuccessStatusCode();
 
-            var data = await response.Content.ReadFromJsonAsync<PlayerResponse>();
+            var data = await response.Content.ReadFromJsonAsync<PlayerResponse>(cancellationToken: cancellationToken);
             if (data?.Profile is not { } profile)
                 return null;
             if (profile.AccountId != accountId
@@ -31,7 +31,7 @@ public class OpenDotaClient(HttpClient httpClient) : IPlayerProfileSource
                 AccountId = accountId,
                 SteamId64 = steamId,
                 PersonaName = profile.PersonaName,
-                AvatarUrl = profile.AvatarFull ?? profile.Avatar,
+                AvatarUrl = SteamAvatar.GetUrl(profile.AvatarFull) ?? SteamAvatar.GetUrl(profile.Avatar),
                 RankTier = data.RankTier,
                 ProfileFetchedAt = DateTimeOffset.UtcNow
             };
@@ -40,7 +40,7 @@ public class OpenDotaClient(HttpClient httpClient) : IPlayerProfileSource
         {
             throw new PlayerSyncException("Nie można połączyć się z OpenDota. Spróbuj ponownie później.", exception);
         }
-        catch (OperationCanceledException exception)
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
             throw new PlayerSyncException("Przekroczono czas oczekiwania na OpenDota. Spróbuj ponownie.", exception);
         }
@@ -50,16 +50,16 @@ public class OpenDotaClient(HttpClient httpClient) : IPlayerProfileSource
         }
     }
 
-    public async Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId)
+    public async Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId, CancellationToken cancellationToken = default)
     {
         try
         {
-            using var response = await httpClient.GetAsync($"players/{accountId}/wl");
+            using var response = await httpClient.GetAsync($"players/{accountId}/wl", cancellationToken);
             if (response.StatusCode == HttpStatusCode.TooManyRequests)
                 throw new PlayerSyncException("Limit zapytań OpenDota. Liczba meczów jest chwilowo niedostępna.");
             response.EnsureSuccessStatusCode();
-            var summary = await response.Content.ReadFromJsonAsync<WinLossResponse>();
-            if (summary?.Win is not >= 0 || summary.Lose is not >= 0)
+            var summary = await response.Content.ReadFromJsonAsync<WinLossResponse>(cancellationToken: cancellationToken);
+            if (summary?.Win is not >= 0 || summary.Lose is not >= 0 || summary.Win > long.MaxValue - summary.Lose)
                 throw new PlayerSyncException("OpenDota nie zwróciło poprawnej liczby meczów.");
             return new PlayerMatchSummaryDto { Wins = summary.Win.Value, Losses = summary.Lose.Value };
         }
@@ -67,7 +67,7 @@ public class OpenDotaClient(HttpClient httpClient) : IPlayerProfileSource
         {
             throw new PlayerSyncException("Nie udało się pobrać liczby meczów z OpenDota. Spróbuj odświeżyć stronę później.", exception);
         }
-        catch (OperationCanceledException exception)
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
             throw new PlayerSyncException("Przekroczono czas pobierania liczby meczów z OpenDota.", exception);
         }

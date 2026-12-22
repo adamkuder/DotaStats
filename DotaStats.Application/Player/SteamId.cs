@@ -16,7 +16,8 @@ public static class SteamId
     public static bool TryGetAccountId(string? steamId, out long accountId)
     {
         accountId = 0;
-        if (!ulong.TryParse(steamId, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+        if (steamId is not { Length: 17 }
+            || !ulong.TryParse(steamId, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
             || value <= BaseId || value >= BaseId + uint.MaxValue)
             return false;
 

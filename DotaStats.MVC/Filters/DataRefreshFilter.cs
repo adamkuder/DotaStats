@@ -3,12 +3,12 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace DotaStats.MVC.Filters;
 
-public class DataRefreshFilter(DataRefreshContext refresh) : IActionFilter
+public sealed class DataRefreshFilter(DataRefreshContext refresh) : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
     {
-        refresh.ForceRefresh = bool.TryParse(context.HttpContext.Request.Query["refresh"], out var requested) && requested;
-        context.HttpContext.Response.Headers.CacheControl = "no-store";
+        refresh.ForceRefresh = HttpMethods.IsPost(context.HttpContext.Request.Method);
     }
+
     public void OnActionExecuted(ActionExecutedContext context) { }
 }

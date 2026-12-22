@@ -1,38 +1,32 @@
-@model DotaStats.Application.Player.PlayerDto
+@model CreatePlayerInput
+@{
+    ViewData["Title"] = "Dodaj gracza testowego";
+}
 
-<h1>Create Player</h1>
-
-<hr />
-
-<div class="row">
-    <div class="col-md-4">
-        <form asp-controller="Players" asp-action="Create" method="post">
-            <div asp-validation-summary="All" class="text-danger"></div>
-            <div class="form-group mb-3">
-                <label asp-for="AccountId" class="control-label">Account ID</label>
-                <input asp-for="AccountId" class="form-control" min="1" required />
-                <span asp-validation-for="AccountId" class="text-danger"></span>
-            </div>
-            <div class="form-group mb-3">
-                <label asp-for="PersonaName" class="control-label">Persona Name</label>
-                <input asp-for="PersonaName" class="form-control" />
-            </div>
-            <div class="form-group mb-3">
-                <label asp-for="SteamId64" class="control-label">Steam ID</label>
-                <input asp-for="SteamId64" class="form-control" />
-            </div>
-            <div class="form-group mb-3">
-                <label asp-for="AvatarUrl" class="control-label">Avatar</label>
-                <input asp-for="AvatarUrl" class="form-control" />
-            </div>
-
-            <div class="form-group mb-3">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<h1>@ViewData["Title"]</h1>
+<form asp-action="Create" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="AccountId" class="form-label">Numer konta (Account ID)</label>
+        <input asp-for="AccountId" class="form-control" min="1" max="4294967294" required />
     </div>
-</div>
+    <div class="mb-3">
+        <label asp-for="PersonaName" class="form-label">Nazwa gracza</label>
+        <input asp-for="PersonaName" class="form-control" maxlength="64" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="SteamId64" class="form-label">SteamID64</label>
+        <input asp-for="SteamId64" class="form-control" inputmode="numeric" pattern="[0-9]{17}" maxlength="17" aria-describedby="steam-help" />
+        <div id="steam-help" class="form-text">Puste pole zostanie uzupełnione na podstawie numeru konta.</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AvatarUrl" class="form-label">Adres HTTPS awatara Steam</label>
+        <input asp-for="AvatarUrl" class="form-control" type="url" />
+    </div>
+    <button type="submit" class="btn btn-primary">Dodaj gracza</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Anuluj</a>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
 }

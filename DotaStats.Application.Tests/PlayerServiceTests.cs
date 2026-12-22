@@ -88,9 +88,23 @@ public class PlayerServiceTests
         public Entity? Existing;
         public Entity? Saved;
         public string? RequestedSteamId;
-        public Task<Entity?> GetBySteamId(string steamId) { RequestedSteamId = steamId; return Task.FromResult(Existing); }
-        public Task<Entity> SaveImportedProfile(Entity player) { Saved = player; return Task.FromResult(player); }
-        public Task Create(Entity player) { Saved = player; return Task.CompletedTask; }
+        public Task<Entity?> GetBySteamId(string steamId, CancellationToken cancellationToken = default)
+        {
+            RequestedSteamId = steamId;
+            return Task.FromResult(Existing);
+        }
+
+        public Task<Entity> SaveImportedProfile(Entity player, CancellationToken cancellationToken = default)
+        {
+            Saved = player;
+            return Task.FromResult(player);
+        }
+
+        public Task<bool> TryCreate(Entity player, CancellationToken cancellationToken = default)
+        {
+            Saved = player;
+            return Task.FromResult(true);
+        }
     }
     private sealed class Source : IPlayerProfileSource
     {
@@ -98,12 +112,12 @@ public class PlayerServiceTests
         public long RequestedAccount;
         public bool Missing;
         public bool FailSummary;
-        public Task<PlayerDto?> GetProfile(long accountId, string steamId)
+        public Task<PlayerDto?> GetProfile(long accountId, string steamId, CancellationToken cancellationToken = default)
         {
             ProfileCalls++; RequestedAccount = accountId;
             return Task.FromResult<PlayerDto?>(Missing ? null : new() { AccountId = accountId, SteamId64 = steamId, PersonaName = "Imported", ProfileFetchedAt = DateTimeOffset.UtcNow });
         }
-        public Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId)
+        public Task<PlayerMatchSummaryDto> GetMatchSummary(long accountId, CancellationToken cancellationToken = default)
         {
             if (FailSummary) throw new PlayerSyncException("Unavailable");
             return Task.FromResult(new PlayerMatchSummaryDto { Wins = 1, Losses = 2 });

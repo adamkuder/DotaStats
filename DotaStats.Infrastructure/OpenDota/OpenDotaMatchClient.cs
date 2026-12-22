@@ -18,7 +18,7 @@ public class OpenDotaMatchClient(HttpClient httpClient) : IRecentMatchSource
             response.EnsureSuccessStatusCode();
             var data = await response.Content.ReadFromJsonAsync<MatchResponse[]>(cancellationToken: cancellationToken)
                 ?? throw new MatchDataException("OpenDota nie zwróciło poprawnej historii meczów.");
-            if (data.Any(match => match.MatchId <= 0 || match.StartTime is < 0 or > 253402300799
+            if (data.Any(match => match is null || match.MatchId <= 0 || match.StartTime is < 0 or > 253402300799
                 || match.Duration < 0 || match.PlayerSlot is < 0 or > 255
                 || match.Kills < 0 || match.Deaths < 0 || match.Assists < 0))
                 throw new MatchDataException("OpenDota zwróciło niepoprawne dane meczu.");

@@ -10,18 +10,18 @@ public class PlayerService(
     IPlayerProfileSource profileSource,
     DataRefreshContext refresh) : IPlayerService
 {
-    public async Task<PlayerDto?> GetBySteamId(string steamId)
+    public async Task<PlayerDto?> GetBySteamId(string steamId, CancellationToken cancellationToken = default)
     {
         steamId = steamId.Trim();
         if (!SteamId.TryGetAccountId(steamId, out var accountId))
             throw new ArgumentException("Niepoprawny SteamID64.", nameof(steamId));
 
-        var player = await playerRepository.GetBySteamId(steamId);
+        var player = await playerRepository.GetBySteamId(steamId, cancellationToken);
         if (player is not null && player.ProfileFetchedAt is not null && !refresh.ForceRefresh)
-            return await AddMatchSummary(player.ToDto());
+            return await AddMatchSummary(player.ToDto(), cancellationToken);
 
         var attemptAt = DateTimeOffset.UtcNow;
-        var profile = await profileSource.GetProfile(accountId, steamId);
+        var profile = await profileSource.GetProfile(accountId, steamId, cancellationToken);
         if (profile is null)
             return null;
 
@@ -34,15 +34,15 @@ public class PlayerService(
             LastSuccessfulSyncAt = DateTimeOffset.UtcNow,
             Status = "ProfileSynced"
         };
-        var savedPlayer = await playerRepository.SaveImportedProfile(entity);
-        return await AddMatchSummary(savedPlayer.ToDto());
+        var savedPlayer = await playerRepository.SaveImportedProfile(entity, cancellationToken);
+        return await AddMatchSummary(savedPlayer.ToDto(), cancellationToken);
     }
 
-    private async Task<PlayerDto> AddMatchSummary(PlayerDto player)
+    private async Task<PlayerDto> AddMatchSummary(PlayerDto player, CancellationToken cancellationToken)
     {
         try
         {
-            player.MatchSummary = await profileSource.GetMatchSummary(player.AccountId);
+            player.MatchSummary = await profileSource.GetMatchSummary(player.AccountId, cancellationToken);
         }
         catch (PlayerSyncException exception)
         {
@@ -52,8 +52,15 @@ public class PlayerService(
         return player;
     }
 
-    public async Task Create(PlayerDto player)
+    public Task<bool> TryCreate(long accountId, string? personaName, string? avatarUrl, CancellationToken cancellationToken = default)
     {
-        await playerRepository.Create(player.ToEntity());
+        var player = new Domain.Entities.Player
+        {
+            AccountId = accountId,
+            SteamId64 = SteamId.FromAccountId(accountId) ?? throw new ArgumentOutOfRangeException(nameof(accountId)),
+            PersonaName = personaName?.Trim(),
+            AvatarUrl = SteamAvatar.GetUrl(avatarUrl)
+        };
+        return playerRepository.TryCreate(player, cancellationToken);
     }
 }
